@@ -393,6 +393,7 @@ h1,h2,h3,h4,p{margin:0}
 .brand-name{font-size:21px; font-weight:800; letter-spacing:-.02em; line-height:1.15; display:flex; align-items:baseline; gap:7px; flex-wrap:wrap}
 .brand-name span{font-size:11.5px; font-weight:700; letter-spacing:.1em; color:var(--quiet)}
 .brand-sub{font-size:12.5px; color:var(--quiet); margin-top:2px; line-height:1.3}
+.brand-sub.slogan{font-weight:700; color:#15803D; letter-spacing:-.01em}
 .pillbtn{min-height:40px; padding:0 13px; border-radius:999px; background:var(--fill); font-size:12.5px; font-weight:700; white-space:nowrap; display:inline-flex; align-items:center; gap:6px; transition:transform .12s ease-out}
 .pillbtn[hidden]{display:none}
 .pillbtn:active{transform:scale(.97)}
@@ -713,6 +714,8 @@ h1,h2,h3,h4,p{margin:0}
 .adslot .num{font-size:12px; font-weight:800; color:var(--quiet)}
 .adslot h3{font-size:16px; font-weight:800; margin-top:4px}
 .adslot p{font-size:13px; color:var(--quiet); margin-top:6px; line-height:1.55}
+.adslot .admail{font-weight:700; color:var(--text)}
+.adslot .admail a{color:#15803D; font-weight:800; text-decoration:underline; word-break:break-all}
 .sample{display:flex; align-items:center; gap:10px; background:var(--fill); border-radius:14px; padding:12px; margin-top:10px; min-height:60px}
 .sample .slogo{flex:0 0 auto; width:38px; height:38px; border-radius:10px; background:var(--key); color:var(--on-key); display:grid; place-items:center; font-size:12px; font-weight:800; letter-spacing:-.02em}
 .sample .stx{flex:1; min-width:0}
@@ -928,6 +931,8 @@ h1,h2,h3,h4,p{margin:0}
   .brand img{width:32px; height:32px}
   .brand-name{font-size:18px}
   .brand-sub{display:none}
+  .brand-sub.slogan{display:block; font-size:10.5px; font-weight:700; margin-top:1px; line-height:1.25; letter-spacing:-.02em}
+  .brand-en{display:none}
   .pillbtn{min-height:34px; padding:0 10px; font-size:11.5px}
   .tabs{padding-top:2px; padding-bottom:2px}
   .seg{padding:3px}
@@ -1315,8 +1320,8 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
     <a class="brand" id="brandHome" href="#top" role="button" aria-label="파크맵 메인 화면으로 (파크골프장 지도)">
       <img src="logo.png" width="40" height="40" alt="파크맵 로고">
       <div class="brand-tx">
-        <h1 class="brand-name">파크맵 <span>PARKMAP</span></h1>
-        <p class="brand-sub">전국 파크골프장 한눈에, 파크맵</p>
+        <h1 class="brand-name">파크맵 <span class="brand-en">PARKMAP</span></h1>
+        <p class="brand-sub slogan">대한민국 대표 파크골프 플랫폼</p>
       </div>
     </a>
     <div class="hdr-anim" aria-hidden="true">
@@ -1546,6 +1551,7 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
         <div class="adslot">
           <h3>온라인 입점 신청 안내</h3>
           <p>아래 <b style="font-weight:700">온라인 광고 입점 신청 폼</b>에 <b style="font-weight:700">상호명 · 업종 · 희망 지역 · 담당자 연락처 · 희망 구좌 · 선호 결제방식</b>을 남겨주시면 확인 후 안내드립니다. 배너 이미지·문구·링크가 준비되면 바로 게재됩니다.</p>
+          <p class="admail">📧 입점·광고 문의 <a href="mailto:parkmap.official@proton.me">parkmap.official@proton.me</a></p>
         </div>
       </div>
       <section class="adformsec" aria-labelledby="adFormTitle">
@@ -1612,7 +1618,7 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
     <div>출처: 대한파크골프협회 공개 파크골프장 현황(야외 575곳) · 자체 수집 스크린파크골프장 목록(978곳) · 대회 일정은 대한파크골프협회 공식 대회일정 및 주최 측 공개 공지</div>
     <div>구장 정보·예약·요금은 지자체·매장 사정으로 달라질 수 있으니 방문 전 공식 안내를 확인하세요.</div>
     <div class="legal">© 2026 파크맵(PARKMAP). 본 사이트의 구장·맛집 데이터는 무단 크롤링·수집·상업적 재배포를 금지합니다.</div>
-    <div class="csline">고객센터 <a href="tel:01073438088">010-7343-8088</a></div>
+    <div class="csline">고객센터 <a href="tel:01073438088">010-7343-8088</a> · <a href="mailto:parkmap.official@proton.me">parkmap.official@proton.me</a></div>
     <div class="fb">
       <button class="btn" type="button" data-act="showGate">가입 게이트 화면 다시 보기</button>
       <button class="btn" type="button" id="adminLoginOpen">🔑 관리자 로그인</button>

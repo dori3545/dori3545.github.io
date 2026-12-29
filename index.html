@@ -970,6 +970,32 @@ img{-webkit-user-drag:none}
 .foot .csline{margin-top:6px; font-size:11.5px; font-weight:700; color:var(--text)}
 .foot .csline a{color:var(--key); font-weight:800; text-decoration:underline}
 
+/* ---------- 🎁 공유하기 이벤트 배너 · 모달 ---------- */
+.sharebar{margin-bottom:10px}
+.sharebanner{display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border-radius:16px; background:linear-gradient(90deg,#ECFDF5 0%, #FFFFFF 85%); box-shadow:inset 0 0 0 1.5px var(--spon-line); text-align:left; transition:transform .12s ease-out}
+.sharebanner:active{transform:scale(.985)}
+.sharebanner .shic{flex:0 0 auto; width:38px; height:38px; border-radius:12px; background:var(--spon-bg); color:var(--spon-fg); display:grid; place-items:center; font-size:19px; line-height:1}
+.sharebanner .shtx{flex:1; min-width:0; display:flex; flex-direction:column}
+.sharebanner .shtx b{font-size:13.5px; font-weight:800; line-height:1.3; color:var(--text)}
+.sharebanner .shtx span{font-size:11.5px; color:var(--quiet); margin-top:1px; line-height:1.4}
+.sharebanner .shgo{flex:0 0 auto; font-size:12px; font-weight:800; color:var(--key); white-space:nowrap}
+.sharebody{display:flex; flex-direction:column; gap:10px}
+.shlead{font-size:13.5px; line-height:1.55; color:var(--text)}
+.shlead b{font-weight:800; color:#166534}
+.shcode{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 14px; border-radius:13px; background:#F0FDF4; box-shadow:inset 0 0 0 1.5px var(--spon-line)}
+.shcl{font-size:12px; font-weight:700; color:var(--quiet)}
+.shcode b{font-size:20px; font-weight:800; letter-spacing:.14em; color:#166534}
+.shlink input{width:100%; height:44px; padding:0 12px; border:0; border-radius:12px; background:var(--fill); color:var(--text); font-size:13px; font-weight:600}
+.shacts{display:grid; gap:8px}
+.shmsg{min-height:18px; margin:0; font-size:12.5px; font-weight:700; color:#166534; line-height:1.45}
+.shfine{font-size:11.5px; color:var(--quiet); line-height:1.55}
+@media (max-width:759px){
+  .sharebanner{padding:9px 10px; gap:8px}
+  .sharebanner .shic{width:34px; height:34px; font-size:17px; border-radius:11px}
+  .sharebanner .shtx b{font-size:12.5px}
+  .sharebanner .shtx span{font-size:11px}
+}
+
 /* ---------- SEO: 전국 시·도별 파크골프장 안내 (외부 웹 배포 전용, 미니앱 CSS와 분리) ---------- */
 .seoguide{padding:18px 0 34px; margin-top:4px; border-top:1px solid var(--fill); color:var(--quiet); font-size:12.5px; line-height:1.65}
 .seoguide h2{font-size:16px; font-weight:800; color:var(--text); letter-spacing:-.02em; margin:0}
@@ -1073,6 +1099,13 @@ img{-webkit-user-drag:none}
               <span class="spgo">바로보기 ›</span>
             </a>
           </div>
+        </section>
+        <section class="sharebar" aria-label="공유 이벤트">
+          <button class="sharebanner" id="shareOpen" type="button">
+            <span class="shic" aria-hidden="true">🎁</span>
+            <span class="shtx"><b>친구에게 파크맵 공유하고 고급 파크골프채 받기!</b><span>내 추천 링크로 친구가 가입하면 자동 집계 · 최다 추천 회원에게 고급 파크골프채 증정</span></span>
+            <span class="shgo" aria-hidden="true">공유하기 ›</span>
+          </button>
         </section>
         <div class="toprow" id="topRow"><button id="topBtn" class="topbtn" type="button" aria-pressed="false">🔥 전국 인기 구장 TOP</button></div>
         <div class="searchrow">
@@ -1325,6 +1358,33 @@ img{-webkit-user-drag:none}
       <button class="iconbtn" type="button" data-close aria-label="닫기">×</button>
     </div>
     <div class="sbody" id="dBody"></div>
+  </div>
+</div>
+
+<!-- ============ 🎁 공유하기 이벤트 모달 ============ -->
+<div id="shareModal" class="modal" hidden>
+  <div class="mback" data-sclose></div>
+  <div class="sheet narrow" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+    <div class="shead">
+      <h2 id="shTitle">🎁 친구에게 파크맵 공유하고 고급 파크골프채 받기!</h2>
+      <button class="iconbtn" type="button" data-sclose aria-label="닫기">×</button>
+    </div>
+    <div class="sbody sharebody">
+      <p class="shlead">내 추천 링크로 친구가 가입하면 자동 집계! <b>최다 추천 회원에게 고급 파크골프채를 증정</b>합니다.</p>
+      <div class="shcode">
+        <span class="shcl">내 추천코드</span>
+        <b id="shareCode">—</b>
+      </div>
+      <div class="shlink">
+        <input id="shareLink" type="text" readonly aria-label="내 추천 링크">
+      </div>
+      <div class="shacts">
+        <button class="btn primary wide" id="shareNative" type="button">📤 카톡·문자로 공유하기</button>
+        <button class="btn wide" id="shareCopy" type="button">🔗 내 추천 링크 복사</button>
+      </div>
+      <p class="shmsg" id="shareMsg" role="status"></p>
+      <p class="shfine">· 친구가 내 추천 링크로 처음 가입하면 추천 1건으로 자동 집계됩니다.<br>· 추천 1등 회원에게는 고급 파크골프채를 증정할 예정입니다.</p>
+    </div>
   </div>
 </div>
 
@@ -2643,7 +2703,10 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
   var gSido = $('gSido'), gSgg = $('gSgg');
   var LS_KEY = 'parkmap_member_v1';
   var LS_ADMIN = 'parkmap_admin_v1';   // 대표님 전용 프리패스(?admin=1) 체험 상태
+  var LS_REF = 'parkmap_ref_v1';           // 친구가 보낸 추천 링크(?ref=) 코드 — 가입 시 referred_by로 저장
+  var LS_REF_SELF = 'parkmap_refcode_v1';  // 프리패스(대표님 체험)용 내 추천코드 저장
   var kakaoId = null;   // 카카오 로그인 연동 시 받은 회원 식별자 (현재는 null)
+  var shareModal = $('shareModal'), shareCodeEl = $('shareCode'), shareLinkEl = $('shareLink'), shareMsgEl = $('shareMsg');
 
   // ---------- 데이터 디코더 (가입/프리패스 통과 시점에만 실행) ----------
   // HTML에는 PG_DATA_ENC / PG_FOOD_ENC = Base64(XOR(raw DEFLATE(JSON UTF-8))) 만 있다.
@@ -2867,6 +2930,176 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     } catch (e) { return false; }
   }
 
+  // ---------- 🎁 공유하기 · 추천(레퍼럴) 이벤트 ----------
+  // ?ref=CODE 로 들어오면 코드를 저장해 두었다가 회원가입(submitGate) 때 referred_by 로 보낸다.
+  // 회원에게는 6자리 영숫자 추천코드(ref_code)를 부여하고, 공유 실행 시 parkmap_shares 에 기록한다.
+  var REF_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // 헷갈리는 0·1·I·L·O 제외
+  var SHARE_BASE = 'https://parkmap.co.kr/';
+  var SHARE_TITLE = '파크맵 (PARKMAP) — 전국 파크골프장 · 스크린 파크골프장 지도';
+  var SHARE_TEXT = '전국 파크골프장·스크린 파크골프장 1,553곳을 한눈에! 파크맵에서 확인하세요.';
+  function normRefCode(v) {
+    v = String(v == null ? '' : v).trim().toUpperCase();
+    return /^[A-Z0-9]{4,12}$/.test(v) ? v : '';
+  }
+  function generateRefCode() {
+    var out = '', i;
+    try {
+      if (window.crypto && window.crypto.getRandomValues) {
+        var buf = new Uint8Array(6);
+        window.crypto.getRandomValues(buf);
+        for (i = 0; i < buf.length; i++) out += REF_ALPHABET.charAt(buf[i] % REF_ALPHABET.length);
+        return out;
+      }
+    } catch (e) {}
+    for (i = 0; i < 6; i++) out += REF_ALPHABET.charAt(Math.floor(Math.random() * REF_ALPHABET.length));
+    return out;
+  }
+  function queryRefCode() {
+    try {
+      var m = String(location.search || '').match(/[?&]ref=([^&#]+)/);
+      if (!m) return '';
+      var raw = m[1];
+      try { raw = decodeURIComponent(raw); } catch (e) {}
+      return normRefCode(raw);
+    } catch (e) { return ''; }
+  }
+  function captureIncomingRef() {
+    var r = queryRefCode();
+    if (!r) return;
+    try { localStorage.setItem(LS_REF, r); } catch (e) {}
+    try { sessionStorage.setItem(LS_REF, r); } catch (e) {}
+  }
+  function pendingRefCode() {
+    var r = queryRefCode();
+    if (r) return r;
+    try { r = normRefCode(localStorage.getItem(LS_REF)); } catch (e) { r = ''; }
+    if (!r) { try { r = normRefCode(sessionStorage.getItem(LS_REF)); } catch (e) { r = ''; } }
+    return r;
+  }
+  function currentRefCode() {
+    var m = readMember();
+    if (!m) return '';
+    if (normRefCode(m.ref_code)) return m.ref_code;
+    if (m.admin) {
+      var c = '';
+      try { c = normRefCode(localStorage.getItem(LS_REF_SELF)); } catch (e) {}
+      if (!c) { c = generateRefCode(); try { localStorage.setItem(LS_REF_SELF, c); } catch (e) {} }
+      return c;
+    }
+    // 기존 회원(로컬 회원 정보에 ref_code 없음)은 자동 생성해 저장
+    var code = generateRefCode();
+    m.ref_code = code;
+    try { localStorage.setItem(LS_KEY, JSON.stringify(m)); } catch (e) {}
+    return code;
+  }
+  function shareLinkFor(code) { return SHARE_BASE + '?ref=' + encodeURIComponent(code); }
+  function phoneLast4(phone) {
+    var dg = String(phone || '').replace(/\D/g, '');
+    return dg.length >= 4 ? dg.slice(-4) : '';
+  }
+  function supabaseInsertShare(refCode, channel) {
+    if (!SUPA || !SUPA.url || !SUPA.anon_key || !refCode) return false;
+    if (typeof fetch !== 'function') return false;
+    var m = readMember();
+    var rec = {
+      ref_code: refCode,
+      member_phone_last4: phoneLast4(m && m.phone) || null,
+      share_channel: channel || 'copy'
+    };
+    try {
+      var pr = fetch(SUPA.url + '/rest/v1/parkmap_shares', {
+        method: 'POST',
+        headers: {
+          apikey: SUPA.anon_key,
+          Authorization: 'Bearer ' + SUPA.anon_key,
+          'Content-Type': 'application/json',
+          Prefer: 'return=minimal'
+        },
+        body: JSON.stringify(rec)
+      });
+      if (pr && typeof pr.catch === 'function') pr.catch(function () {});
+      return true;
+    } catch (e) { return false; }
+  }
+  function setShareMsg(t) { if (shareMsgEl) shareMsgEl.textContent = t || ''; }
+  function openShare() {
+    if (!shareModal) return;
+    if (IS_MEMBER && !readMember()) { openGate('intro'); return; }
+    var code = currentRefCode();
+    if (!code) return;
+    if (shareCodeEl) shareCodeEl.textContent = code;
+    if (shareLinkEl) shareLinkEl.value = shareLinkFor(code);
+    setShareMsg('');
+    shareModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function closeShare() {
+    if (!shareModal || shareModal.hidden) return;
+    shareModal.hidden = true;
+    if ((!detailEl || detailEl.hidden) && (!gateEl || gateEl.hidden)) document.body.style.overflow = '';
+  }
+  function legacyCopyText(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      try { ta.focus(); ta.select(); } catch (e) {}
+      var okc = false;
+      try { okc = !!document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return okc;
+    } catch (e) { return false; }
+  }
+  function copyShareLink(link) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        var pr = navigator.clipboard.writeText(link);
+        if (pr && typeof pr.then === 'function') {
+          return pr.then(function () { return true; }, function () { return legacyCopyText(link); });
+        }
+        return Promise.resolve(true);
+      }
+    } catch (e) {}
+    return Promise.resolve(legacyCopyText(link));
+  }
+  function doCopyShare() {
+    var code = currentRefCode();
+    if (!code) return;
+    copyShareLink(shareLinkFor(code)).then(function (okc) {
+      if (okc) {
+        setShareMsg('내 추천 링크가 복사되었습니다! 카카오톡·문자에 붙여넣어 친구에게 보내세요.');
+        supabaseInsertShare(code, 'copy');
+      } else {
+        setShareMsg('링크를 자동으로 복사하지 못했어요. 위 추천 링크를 길게 눌러 복사해 주세요.');
+      }
+    });
+  }
+  function doNativeShare() {
+    var code = currentRefCode();
+    if (!code) return;
+    var link = shareLinkFor(code);
+    if (navigator.share) {
+      try {
+        var pr = navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: link });
+        if (pr && typeof pr.then === 'function') {
+          pr.then(function () {
+            setShareMsg('공유 완료! 친구가 내 링크로 가입하면 추천 1건으로 자동 집계됩니다.');
+            supabaseInsertShare(code, 'native');
+          }, function (err) {
+            if (err && err.name === 'AbortError') { setShareMsg(''); return; }
+            doCopyShare();   // 공유 취소가 아닌 실패 → 링크 복사로 대체
+          });
+        } else {
+          setShareMsg('공유 창을 열었습니다.');
+          supabaseInsertShare(code, 'native');
+        }
+        return;
+      } catch (e) {}
+    }
+    doCopyShare();   // Web Share API 미지원(PC 등) → 링크 복사
+  }
+
   function fillGateSelects() {
     if (!gSido) return;
     var curSido = gSido.value;
@@ -2970,9 +3203,13 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
       return;
     }
     var phoneFmt = fmtPhoneDigits(digits);
+    var existing = readMember();   // 이미 가입한 회원(정보 수정)인지 — 기존 추천코드·추천인은 유지
+    var refCode = (existing && normRefCode(existing.ref_code)) || (existing && existing.admin ? currentRefCode() : '') || generateRefCode();
+    var incomingRef = pendingRefCode();
+    var referredBy = existing ? (normRefCode(existing.referred_by) || null) : ((incomingRef && incomingRef !== refCode) ? incomingRef : null);
     var member = {
       name: name, phone: phoneFmt, sido: sc, sgg: gc, sggName: sggLabel(gc),
-      mkt: !!mkt, at: new Date().toISOString()
+      mkt: !!mkt, ref_code: refCode, referred_by: referredBy, at: new Date().toISOString()
     };
     try { localStorage.setItem(LS_KEY, JSON.stringify(member)); } catch (e) {}
     // 가입 통과 시점 — 이제서야 구장·맛집 데이터(PG_DATA_ENC / PG_FOOD_ENC)를 디코딩해 반영한다.
@@ -2985,7 +3222,9 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
       sido: (SIDO[sc] && SIDO[sc].f) || sc,
       sigungu: sggLabel(gc),
       kakao_id: kakaoId || null,
-      marketing_agreed: !!mkt
+      marketing_agreed: !!mkt,
+      ref_code: refCode,
+      referred_by: referredBy
     });
     closeGate();
     updateChip();
@@ -3341,6 +3580,16 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
       if (memberChip) memberChip.addEventListener('click', function () {
         if (readMember()) openGate('form');
       });
+      // 🎁 공유하기 배너·모달
+      var shareOpenBtn = $('shareOpen');
+      if (shareOpenBtn) shareOpenBtn.addEventListener('click', openShare);
+      var shareCopyBtn = $('shareCopy');
+      if (shareCopyBtn) shareCopyBtn.addEventListener('click', doCopyShare);
+      var shareNativeBtn = $('shareNative');
+      if (shareNativeBtn) shareNativeBtn.addEventListener('click', doNativeShare);
+      if (shareModal) shareModal.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('[data-sclose]')) closeShare();
+      });
       var showGateBtn = document.querySelectorAll('[data-act="showGate"]');
       for (var g = 0; g < showGateBtn.length; g++) {
         showGateBtn[g].addEventListener('click', function () { openGate('intro'); });
@@ -3359,6 +3608,7 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
       if (e.key !== 'Escape') return;
       var ig = $('iosGuide');
       if (ig && !ig.hidden) { closeInstallGuide(); return; }
+      if (IS_MEMBER) { var sm = $('shareModal'); if (sm && !sm.hidden) { closeShare(); return; } }
       if (detailEl && !detailEl.hidden) { closeDetail(); return; }
       if (gateEl && !gateEl.hidden) { closeGate(); return; }
     });
@@ -3470,6 +3720,8 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
 
   // ---------- init ----------
   function init() {
+    // ?ref=CODE 추천 링크로 들어오면 코드를 저장해 두었다가 가입 때 referred_by 로 저장한다.
+    if (IS_MEMBER) captureIncomingRef();
     // 재방문 회원·프리패스(?admin=1)는 시작 시점에 바로 데이터를 푼다. 첫 방문자는 가입 시점에 푼다.
     if (IS_MEMBER && readMember()) unlockData();
     setupDataProtect();
@@ -3482,6 +3734,7 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
       updateChip();
       syncHoleSel();
       renderTours();
+      if (readMember()) currentRefCode();   // 기존 회원도 추천코드 자동 부여·저장
     }
     apply();
     applyVB(true);

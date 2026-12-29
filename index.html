@@ -595,6 +595,7 @@ h1,h2,h3,h4,p{margin:0}
 .btn.wide{width:100%}
 .btn.sm{min-height:42px; font-size:13px; padding:0 12px}
 .btn[disabled]{opacity:.45; pointer-events:none}
+.btn[hidden]{display:none}
 
 /* ---------- modal sheets ---------- */
 .modal{position:fixed; inset:0; z-index:70; display:flex; align-items:flex-end; justify-content:center}
@@ -813,21 +814,40 @@ h1,h2,h3,h4,p{margin:0}
 .fcatcard .fcs{font-size:10px; color:var(--quiet); line-height:1.2}
 .ffine{font-size:11.5px; color:var(--quiet); margin-top:8px; line-height:1.5}
 
-/* ---------- PWA 앱 설치 안내 ---------- */
+/* ---------- PWA 앱 설치 안내 (어르신 눈높이 큰 글씨) ---------- */
 .installrow{margin-top:2px}
 .installrow[hidden]{display:none}
 .installbar{display:flex; align-items:center; gap:10px; width:100%; background:linear-gradient(90deg, var(--spon-tint) 0%, var(--card) 80%); box-shadow:inset 0 0 0 1.5px var(--spon-line); border-radius:14px; padding:9px 10px 9px 12px}
-.installbar .ib-ic{flex:0 0 auto; width:36px; height:36px; border-radius:11px; background:var(--spon-bg); color:var(--spon-fg); display:grid; place-items:center; font-size:18px; line-height:1}
+.installbar .ib-ic{flex:0 0 auto; width:40px; height:40px; border-radius:12px; background:var(--spon-bg); color:var(--spon-fg); display:grid; place-items:center; font-size:20px; line-height:1}
 .installbar .ib-tx{flex:1; min-width:0; display:flex; flex-direction:column}
-.installbar .ib-tx b{font-size:13.5px; font-weight:800; line-height:1.3}
-.installbar .ib-tx span{font-size:11.5px; color:var(--quiet); margin-top:1px; line-height:1.35}
-.installbar .ib-btn{flex:0 0 auto; min-height:38px; padding:0 12px; border-radius:999px; background:var(--key); color:var(--on-key); font-size:12.5px; font-weight:800; white-space:nowrap}
-.iglead{font-size:14px; font-weight:700; color:var(--text); line-height:1.55; margin:0 0 8px}
-.iosstep{display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-top:1px solid var(--fill)}
-.iosstep .ns{flex:0 0 auto; width:24px; height:24px; border-radius:50%; background:var(--key); color:var(--on-key); font-size:12px; font-weight:800; display:grid; place-items:center}
-.iosstep .tx{flex:1; font-size:13.5px; line-height:1.5}
-.iosstep .tx b{font-weight:800}
-.iosq{display:inline-block; padding:0 4px; font-weight:800}
+.installbar .ib-tx b{font-size:15px; font-weight:800; line-height:1.3}
+.installbar .ib-tx span{font-size:13px; color:var(--quiet); margin-top:1px; line-height:1.35}
+.installbar .ib-btn{flex:0 0 auto; min-height:44px; padding:0 14px; border-radius:999px; background:var(--key); color:var(--on-key); font-size:14.5px; font-weight:800; white-space:nowrap; box-shadow:0 2px 8px rgb(22 163 74 / .25)}
+.igsheet .shead h2{font-size:20px}
+.igsheet .sbody{padding-bottom:22px}
+.iglead{font-size:18px; font-weight:800; color:var(--text); line-height:1.5; margin:2px 0 8px}
+.iosstep{display:flex; gap:12px; align-items:flex-start; padding:12px 0; border-top:1.5px dashed var(--h2)}
+.iosstep .ns{flex:0 0 auto; width:32px; height:32px; border-radius:50%; background:var(--key); color:var(--on-key); font-size:17px; font-weight:800; display:grid; place-items:center}
+.iosstep .tx{flex:1; font-size:17px; line-height:1.55; font-weight:600}
+.iosstep .tx b{font-weight:800; color:#065F46}
+.iosq{display:inline-block; padding:0 4px; font-weight:800; color:var(--key)}
+.igkakao-msg{font-size:18px; font-weight:800; line-height:1.55; color:var(--text); background:#FFF7E6; border:1.5px solid #FDE68A; border-radius:14px; padding:14px 12px; margin:2px 0 12px; text-align:center}
+.igbig{min-height:56px; width:100%; font-size:18px; font-weight:800; border-radius:14px; padding:0 16px}
+.igalt{background:var(--fill); color:var(--text); margin-top:10px}
+.ighint{font-size:14.5px; color:var(--quiet); line-height:1.55; margin-top:10px}
+.ighint b{color:var(--text); font-weight:800}
+.igclose{background:var(--fill); color:var(--quiet); min-height:48px; margin-top:12px; font-size:15px}
+.igbody .ffine{font-size:13.5px; line-height:1.55}
+
+/* ---------- 회원 메뉴 (일반 회원 모드 · 로그아웃) ---------- */
+.mmwho{font-size:15.5px; font-weight:700; color:var(--text); line-height:1.55; margin:2px 0 12px}
+.mmwho b{font-weight:800; color:var(--key)}
+.mmmenu{display:flex; flex-direction:column; gap:10px}
+.mmbtn{min-height:56px; padding:8px 12px; font-size:16px; font-weight:800; border-radius:14px; background:var(--fill); color:var(--text); line-height:1.3; flex-direction:column; gap:2px}
+.mmbtn[hidden]{display:none}
+.mmbtn.mmout{background:#FEF2F2; color:var(--bad)}
+.mmfine{font-size:12.5px; color:var(--quiet); margin-top:10px; line-height:1.5}
+.mmclose{background:var(--fill); color:var(--quiet); min-height:46px; margin-top:12px; font-size:14.5px}
 
 /* ---------- 파람이 마스코트 핀 (선택한 시군구) ---------- */
 #map .parami-pin{transition:opacity .15s ease-out}
@@ -901,11 +921,11 @@ h1,h2,h3,h4,p{margin:0}
   .segbtn{min-height:42px; font-size:13.5px; padding:0 3px; letter-spacing:-.035em}
   .tabpane{padding-top:6px; padding-bottom:14px}
   .installrow{margin-top:0}
-  .installbar{padding:6px 8px 6px 10px; border-radius:12px}
-  .installbar .ib-ic{width:30px; height:30px; font-size:15px}
-  .installbar .ib-tx b{font-size:12px}
+  .installbar{padding:7px 8px 7px 10px; border-radius:12px; gap:8px}
+  .installbar .ib-ic{width:36px; height:36px; font-size:18px}
+  .installbar .ib-tx b{font-size:14px}
   .installbar .ib-tx span{display:none}
-  .installbar .ib-btn{min-height:32px; padding:0 10px; font-size:11.5px}
+  .installbar .ib-btn{min-height:42px; padding:0 12px; font-size:13.5px}
   .sponsor{margin-bottom:6px}
   .sphead{margin-bottom:5px}
   .spgrid{gap:6px}
@@ -1241,8 +1261,8 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
 <div class="wrap installrow" id="installRow" hidden>
   <div class="installbar">
     <span class="ib-ic" aria-hidden="true">📱</span>
-    <span class="ib-tx"><b>파크맵을 어플처럼 설치</b><span>홈 화면에 추가하면 앱처럼 한 번에 열려요</span></span>
-    <button class="ib-btn" id="installBtn" type="button">📱 앱으로 설치</button>
+    <span class="ib-tx"><b>파크맵 앱으로 설치하기</b><span>홈 화면에 추가하면 앱처럼 한 번에 열려요</span></span>
+    <button class="ib-btn pwa-btn" id="installBtn" type="button" aria-haspopup="dialog">📱 앱으로 설치</button>
   </div>
 </div>
 
@@ -1642,18 +1662,39 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
 </div>
 
 <!-- ============ 앱 설치 안내 (iOS 사파리 · 수동 설치) ============ -->
-<div id="iosGuide" class="modal" hidden>
+<div id="iosGuide" class="modal pwa-modal" hidden>
   <div class="mback" data-iclose></div>
-  <div class="sheet narrow" role="dialog" aria-modal="true" aria-labelledby="igTitle">
+  <div class="sheet narrow igsheet" role="dialog" aria-modal="true" aria-labelledby="igTitle">
     <div class="shead">
       <h2 id="igTitle">📱 파크맵을 앱으로 설치</h2>
       <button class="iconbtn" type="button" data-iclose aria-label="닫기">×</button>
     </div>
-    <div class="sbody" id="igBody"></div>
+    <div class="sbody igbody" id="igBody"></div>
   </div>
 </div>
 
 <img id="paramiSrc" src="parami.png" alt="" width="1" height="1" hidden aria-hidden="true">
+
+<!-- ============ 👤 회원 메뉴 (일반 회원 모드 · 로그아웃) ============ -->
+<div id="memberMenu" class="modal" hidden>
+  <div class="mback" data-mmclose></div>
+  <div class="sheet narrow" role="dialog" aria-modal="true" aria-labelledby="mmTitle">
+    <div class="shead">
+      <h2 id="mmTitle">👤 회원 메뉴</h2>
+      <button class="iconbtn" type="button" data-mmclose aria-label="닫기">×</button>
+    </div>
+    <div class="sbody">
+      <p class="mmwho" id="mmWho"></p>
+      <div class="mmmenu">
+        <button class="btn wide mmbtn" type="button" id="mmEdit">✏️ 회원 정보 수정</button>
+        <button class="btn wide mmbtn" type="button" id="mmAdminOut" hidden>🔓 일반 회원만 보기 (관리자 로그아웃)</button>
+        <button class="btn wide mmbtn mmout" type="button" id="mmLogout">🚪 완전 로그아웃 (첫 가입 화면 보기)</button>
+      </div>
+      <p class="mmfine">‘일반 회원만 보기’는 관리자 인증만 해제하고 회원 화면으로 돌아가요.<br>‘완전 로그아웃’은 이 기기에 저장된 회원 정보와 관리자 인증을 모두 지우고 첫 가입 화면을 보여줘요.</p>
+      <button class="btn wide mmclose" type="button" data-mmclose>닫기</button>
+    </div>
+  </div>
+</div>
 
 <!-- ============ 📊 관리자 현황 (대표님 전용) ============ -->
 <div id="adminDash" class="modal" hidden>
@@ -1665,6 +1706,7 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
       <button class="iconbtn" type="button" data-dclose aria-label="닫기">×</button>
     </div>
     <div class="pwdbox" id="pwdBox">
+      <button class="btn sm" type="button" id="adminLogoutBtn" style="margin-bottom:6px">🔓 관리자 로그아웃 (일반 회원 모드로)</button>
       <button class="btn sm" type="button" id="pwdToggle" aria-expanded="false">🔑 관리자 비밀번호 변경</button>
       <form id="pwdForm" class="pwdform" hidden novalidate autocomplete="off">
         <label class="fld"><span class="lb">현재 비밀번호</span>
@@ -3865,6 +3907,102 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     var lo = $('salesLogout');
     if (lo) lo.hidden = true;
   }
+  // ---------- 회원 메뉴 · 로그아웃 (일반 회원 모드 확인 / 첫 가입 화면) ----------
+  function hasStoredMember() {
+    try { return !!localStorage.getItem(LS_KEY); } catch (e) { return false; }
+  }
+  function closeMemberMenu() {
+    var mm = $('memberMenu');
+    if (!mm || mm.hidden) return;
+    mm.hidden = true;
+    if (document.body && (!detailEl || detailEl.hidden) && (!gateEl || gateEl.hidden) && (!($('adminDash') && !$('adminDash').hidden)) && (!($('mAdminGate') && !$('mAdminGate').hidden)) && (!($('iosGuide') && !$('iosGuide').hidden)) && (!($('shareModal') && !$('shareModal').hidden))) document.body.style.overflow = '';
+  }
+  function openMemberMenu() {
+    if (!IS_MEMBER) return;
+    var mm = $('memberMenu');
+    var m = readMember();
+    if (!mm) { if (m) openGate('form'); return; }
+    if (!m) return;
+    var who = $('mmWho');
+    if (who) {
+      if (isMemberAdmin()) who.innerHTML = m.admin
+        ? '지금은 <b>대표님 (관리자)</b>로 로그인되어 있어요. 이 기기에는 회원 가입 정보가 없어요.'
+        : ('지금은 <b>회원 ' + esc(m.name || '') + '님</b>으로 로그인되어 있고, 관리자 인증도 되어 있어요.');
+      else who.innerHTML = '지금 <b>회원 ' + esc(m.name || '') + '님</b>으로 로그인되어 있어요.';
+    }
+    var adminOut = $('mmAdminOut');
+    if (adminOut) adminOut.hidden = !isMemberAdmin();
+    var edit = $('mmEdit');
+    if (edit) edit.hidden = !hasStoredMember();
+    mm.hidden = false;
+    if (document.body) document.body.style.overflow = 'hidden';
+  }
+  function lockMemberData() {
+    if (!IS_MEMBER) return;
+    LOCKED = true;
+    DATA = []; FOOD = {};
+    try { window.PG_DATA = undefined; window.PG_FOOD = undefined; } catch (e) {}
+    rebuildItems();
+  }
+  function resetMemberHomeState() {
+    try {
+      S.near = null; S.nearBusy = false; S.nearLimit = NEAR_PAGE;
+      S.type = 'o'; S.cert = false; S.holes = 'all'; S.brand = 'all'; S.brandF = 'all';
+      S.m010 = false; S.mToday = false; S.top = false;
+      S.favOnly = false; S.visitOnly = false; S.visitF = 'all';
+      S.region = null; S.prov = null;
+      clearSearch(); setTop(false); closeSheet();
+      setTab('out');
+      syncHoleSel();
+    } catch (e) {}
+  }
+  function memberAdminLogout() {
+    // ① 일반 회원만 보기 — 관리자 인증(LS_MADMIN)만 해제한다. 회원 가입 정보는 그대로 둔다.
+    if (!IS_MEMBER) return;
+    try { localStorage.removeItem(LS_MADMIN); } catch (e) {}
+    adminPass = ''; pendingDash = false;
+    ACC_CACHE = []; MEMBERS_CACHE = []; MEMBERS_LOADED = false;
+    closeDashModal();
+    closeMemberMenu();
+    var mag = $('mAdminGate'); if (mag) mag.hidden = true;
+    updateAdminChrome();
+    updateChip();
+    if (readMember()) {
+      if (document.body) document.body.style.overflow = '';
+      apply();
+    } else {
+      // 이 기기에 회원 가입 정보가 없으면(관리자 인증만 했던 경우) 첫 가입 화면으로 간다.
+      lockMemberData();
+      resetMemberHomeState();
+      apply();
+      if (document.body) document.body.style.overflow = '';
+      if (gateEl) openGate('intro');
+    }
+  }
+  function memberFullLogout() {
+    // ② 완전 로그아웃 — 회원 정보 + 관리자 인증 모두 해제 → 미가입 첫 화면(가입 게이트)
+    if (!IS_MEMBER) return;
+    try {
+      localStorage.removeItem(LS_KEY);
+      localStorage.removeItem(LS_MADMIN);
+      localStorage.removeItem(LS_REF_SELF);
+    } catch (e) {}
+    adminPass = ''; pendingDash = false;
+    ACC_CACHE = []; MEMBERS_CACHE = []; MEMBERS_LOADED = false;
+    closeDashModal();
+    closeMemberMenu();
+    var mag = $('mAdminGate'); if (mag) mag.hidden = true;
+    var sh = $('shareModal'); if (sh && !sh.hidden) { try { closeShare(); } catch (e) {} }
+    if (detailEl && !detailEl.hidden) { try { closeDetail(); } catch (e) {} }
+    if (gateEl) gateEl.hidden = true;
+    lockMemberData();
+    resetMemberHomeState();
+    updateAdminChrome();
+    updateChip();
+    apply();
+    if (document.body) document.body.style.overflow = '';
+    if (gateEl) openGate('intro');
+  }
   function openAdminAuth(why) {
     if (!IS_MEMBER) {
       if (why === 'dash') pendingDash = true;
@@ -5316,7 +5454,18 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
         if (e.target.closest && e.target.closest('[data-gclose]')) closeGate();
       });
       if (memberChip) memberChip.addEventListener('click', function () {
-        if (readMember()) openGate('form');
+        if (readMember()) openMemberMenu();
+      });
+      // 👤 회원 메뉴 (회원 정보 수정 · 일반 회원만 보기 · 완전 로그아웃)
+      var mmEl = $('memberMenu');
+      if (mmEl) mmEl.addEventListener('click', function (e) {
+        var t = e.target;
+        if (t.closest && t.closest('[data-mmclose]')) { closeMemberMenu(); return; }
+        var b = t.closest ? t.closest('button') : null;
+        if (!b) return;
+        if (b.id === 'mmEdit') { closeMemberMenu(); openGate('form'); }
+        else if (b.id === 'mmAdminOut') { memberAdminLogout(); }
+        else if (b.id === 'mmLogout') { memberFullLogout(); }
       });
       // 🎁 공유하기 배너·모달
       var shareOpenBtn = $('shareOpen');
@@ -5363,12 +5512,14 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
 
     // 🔑 관리자 비밀번호 변경 (관리자 현황 모달 — 회원용·영업용 공통)
     var pwt = $('pwdToggle'); if (pwt) pwt.addEventListener('click', togglePwdForm);
+    var albo = $('adminLogoutBtn'); if (albo) albo.addEventListener('click', memberAdminLogout);
     var pwf = $('pwdForm'); if (pwf) pwf.addEventListener('submit', submitChangePassword);
 
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
       var ig = $('iosGuide');
       if (ig && !ig.hidden) { closeInstallGuide(); return; }
+      var mmEsc = $('memberMenu'); if (mmEsc && !mmEsc.hidden) { closeMemberMenu(); return; }
       var acm = $('accModal'); if (acm && !acm.hidden) { closeAccountsModal(); return; }
       var adsh = $('adminDash'); if (adsh && !adsh.hidden) { closeDashModal(); return; }
       var mag = $('mAdminGate'); if (mag && !mag.hidden) { closeAdminAuth(); return; }
@@ -5419,20 +5570,69 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     var ua = navigator.userAgent || '';
     return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
+  function isAndroidDevice() {
+    return /Android/i.test(navigator.userAgent || '');
+  }
+  function isKakaoTalk() {
+    return /KAKAOTALK/i.test(navigator.userAgent || '');
+  }
+  // 카톡 안 → 기기의 기본 브라우저(인터넷·사파리·크롬)로 현재 페이지를 바로 연다.
+  function kakaoOpenExternalHref() {
+    return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+  }
+  // 안드로이드 카톡에서 kakaotalk:// 열기가 막힐 때를 위한 Chrome intent 폴백.
+  function androidChromeIntentHref() {
+    var h = String(location.href || '').replace(/#.*$/, '');
+    var scheme = location.protocol === 'http:' ? 'http' : 'https';
+    var rest = h.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '');
+    return 'intent://' + rest + '#Intent;scheme=' + scheme + ';package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(h) + ';end';
+  }
+  function igStepHTML(n, html) {
+    return '<div class="iosstep"><span class="ns">' + n + '</span><span class="tx">' + html + '</span></div>';
+  }
   function installGuideHTML() {
-    if (isIOSDevice()) {
-      return '<p class="iglead">사파리 하단 공유(□↑) → ‘홈 화면에 추가’를 누르면 어플처럼 바로 실행돼요!</p>' +
-        '<div class="iosstep"><span class="ns">1</span><span class="tx">사파리 하단의 <b>공유 버튼 <span class="iosq">□↑</span></b>을 누르세요.</span></div>' +
-        '<div class="iosstep"><span class="ns">2</span><span class="tx">메뉴에서 <b>‘홈 화면에 추가’</b>를 선택하세요.</span></div>' +
-        '<div class="iosstep"><span class="ns">3</span><span class="tx">오른쪽 위 <b>‘추가’</b>를 누르면 홈 화면에 파크맵 앱 아이콘이 생겨요.</span></div>' +
-        '<p class="ffine">이미 홈 화면에 추가한 앱으로 열면 이 안내는 다시 나오지 않아요.</p>' +
-        '<button class="btn primary wide" type="button" data-iclose>확인</button>';
+    // 1) 카카오톡 인앱 브라우저 — 카톡 안에서는 홈 화면 추가·앱 설치가 안 된다.
+    if (isKakaoTalk()) {
+      var k = '<p class="igkakao-msg">카톡 안에서는 설치가 안 돼요.<br>아래 버튼을 눌러 인터넷으로 열어주세요!</p>' +
+        '<a class="btn primary wide igbig" id="igKakaoOpen" href="' + esc(kakaoOpenExternalHref()) + '">🌐 인터넷으로 바로 열기</a>';
+      if (isAndroidDevice()) {
+        k += '<a class="btn wide igbig igalt" id="igChromeOpen" href="' + esc(androidChromeIntentHref()) + '">Chrome(크롬)으로 열기</a>' +
+          '<p class="ighint">위 버튼이 안 되면 <b>Chrome(크롬)으로 열기</b>를 눌러 주세요.<br>또는 카톡 오른쪽 위 <b>⋮</b> → <b>다른 앱에서 열기</b> → <b>Chrome</b>을 골라도 돼요.</p>';
+      } else {
+        k += '<p class="ighint">버튼을 누르면 사파리(인터넷)로 열려요.<br>열린 화면에서 다시 <b>📱 앱으로 설치</b>를 눌러 주세요.</p>';
+      }
+      return k + '<button class="btn wide igclose" type="button" data-iclose>닫기</button>';
     }
-    return '<p class="iglead">주소창의 설치 아이콘 또는 브라우저 메뉴의 ‘앱 설치’를 누르면 파크맵을 어플처럼 홈 화면에 설치할 수 있어요.</p>' +
-      '<div class="iosstep"><span class="ns">1</span><span class="tx"><b>Chrome · Edge (PC/Android)</b> — 주소창 오른쪽의 <b>설치 아이콘</b> 또는 메뉴 ⋮ → <b>‘앱 설치’</b>를 누르세요.</span></div>' +
-      '<div class="iosstep"><span class="ns">2</span><span class="tx"><b>iPhone · iPad (사파리)</b> — 사파리 하단 <b>공유(□↑)</b> → <b>‘홈 화면에 추가’</b>를 누르면 어플처럼 바로 실행돼요!</span></div>' +
-      '<p class="ffine">이미 설치한 앱으로 열면 이 안내는 다시 나오지 않아요.</p>' +
-      '<button class="btn primary wide" type="button" data-iclose>확인</button>';
+    // 2) 아이폰 사파리 — 큰 글씨 2단계
+    if (isIOSDevice()) {
+      return '<p class="iglead">아이폰은 아래 2단계면 끝나요!</p>' +
+        igStepHTML('1', '아래 <b>공유 버튼 <span class="iosq">□↑</span></b>을 누르세요.') +
+        igStepHTML('2', '<b>‘홈 화면에 추가’</b>를 누르세요.') +
+        '<p class="ffine">이미 홈 화면에 추가한 앱으로 열면 이 안내는 다시 나오지 않아요.</p>' +
+        '<button class="btn primary wide igbig" type="button" data-iclose>확인</button>';
+    }
+    // 3) 갤럭시(안드로이드) 일반 브라우저 — 사파리 안내 없이 2단계
+    if (isAndroidDevice()) {
+      return '<p class="iglead">갤럭시는 아래 2단계면 끝나요!</p>' +
+        igStepHTML('1', '화면 위나 아래 <b>메뉴(⋮ 또는 ≡)</b>를 누르세요.') +
+        igStepHTML('2', '<b>‘앱 설치’</b> 또는 <b>‘현재 페이지 추가 → 홈 화면’</b>을 누르세요.') +
+        '<p class="ffine">이미 설치한 앱으로 열면 이 안내는 다시 나오지 않아요.</p>' +
+        '<button class="btn primary wide igbig" type="button" data-iclose>확인</button>';
+    }
+    // 4) PC 브라우저
+    return '<p class="iglead">PC에서는 아래 2단계면 끝나요!</p>' +
+      igStepHTML('1', '주소창 오른쪽의 <b>설치 아이콘</b> 또는 브라우저 메뉴 <b>⋮</b>를 누르세요.') +
+      igStepHTML('2', '<b>‘앱 설치’</b>를 누르세요.') +
+      '<p class="ffine">휴대폰에서는 <b>홈 화면에 추가</b>로 앱처럼 설치할 수 있어요. 이미 설치한 앱으로 열면 이 안내는 다시 나오지 않아요.</p>' +
+      '<button class="btn primary wide igbig" type="button" data-iclose>확인</button>';
+  }
+  function openInstallGuide() {
+    var guide = $('iosGuide'), gbody = $('igBody'), ttl = $('igTitle');
+    if (!guide || !gbody) return;
+    if (ttl) ttl.textContent = isKakaoTalk() ? '💬 카톡에서는 설치가 안 돼요' : '📱 파크맵을 앱으로 설치';
+    gbody.innerHTML = installGuideHTML();
+    guide.hidden = false;
+    document.body.style.overflow = 'hidden';
   }
   function closeInstallGuide() {
     var ig = $('iosGuide');
@@ -5447,7 +5647,7 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
         try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
       });
     }
-    var row = $('installRow'), btn = $('installBtn'), guide = $('iosGuide'), gbody = $('igBody');
+    var row = $('installRow'), btn = $('installBtn'), guide = $('iosGuide');
     if (!row || !btn) return;
     if (isStandaloneMode()) { row.hidden = true; return; }
     row.hidden = false;
@@ -5460,6 +5660,9 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     window.addEventListener('appinstalled', function () { deferred = null; row.hidden = true; });
     btn.addEventListener('click', function () {
       if (isStandaloneMode()) { row.hidden = true; return; }
+      // 카톡 안에서는 앱 설치가 안 되므로 항상 '인터넷으로 열기' 안내를 띄운다.
+      if (isKakaoTalk()) { openInstallGuide(); return; }
+      // 안드로이드 크롬 등 beforeinstallprompt 를 받은 경우: 모달 없이 바로 네이티브 설치 팝업.
       if (deferred) {
         var p = deferred; deferred = null;
         try {
@@ -5470,11 +5673,7 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
           return;
         } catch (e) {}
       }
-      if (guide && gbody) {
-        gbody.innerHTML = installGuideHTML();
-        guide.hidden = false;
-        document.body.style.overflow = 'hidden';
-      }
+      openInstallGuide();
     });
     if (guide) guide.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('[data-iclose]')) closeInstallGuide();

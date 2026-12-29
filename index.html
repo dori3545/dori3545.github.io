@@ -469,6 +469,13 @@ h1,h2,h3,h4,p{margin:0}
 .chip.on{background:var(--key); color:var(--on-key)}
 .chip.on .n{color:var(--on-key); opacity:.8}
 .chip.tog{border-radius:12px}
+/* 스크린 브랜드 칩 배지 — 브랜드 고유 컬러 원형 심볼 / 파크야는 보유 로고(18×18) */
+.chip .bico{flex:0 0 auto; width:18px; height:18px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:var(--bc,#64748B); color:#fff; font-size:7.5px; font-weight:800; line-height:1; letter-spacing:-.04em; text-align:center; overflow:hidden; font-family:Pretendard, system-ui, sans-serif}
+.chip .bico::after{content:attr(data-s)}
+.chip .bico.bimg{background:transparent; object-fit:contain; border-radius:50%; display:block}
+.chip.morechip{border:1.5px dashed var(--key); color:var(--key); background:var(--card); font-weight:700}
+.chip.morechip .n{color:var(--key)}
+.chip.on .bico{box-shadow:0 0 0 1.5px rgb(255 255 255 / .85)}
 
 .brandrow{display:flex; align-items:center; gap:10px; margin:2px 0 8px}
 .brandrow label{font-size:12.5px; color:var(--quiet); font-weight:600; white-space:nowrap}
@@ -1823,6 +1830,7 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
 </div>
 
 <img id="paramiSrc" src="parami.png" alt="" width="1" height="1" hidden aria-hidden="true">
+<img id="parkyaMark" src="parkya-mark.png" alt="" width="1" height="1" hidden aria-hidden="true">
 
 <!-- ============ 👤 회원 메뉴 (일반 회원 모드 · 로그아웃) ============ -->
 <div id="memberMenu" class="modal" hidden>
@@ -2138,13 +2146,15 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
   var S = {
     tab: IS_MEMBER ? 'out' : 'map', q: '',
     cert: false, holes: 'all',
-    type: IS_MEMBER ? 'o' : 'all', brand: 'all', brandF: 'all', m010: false, mToday: false,
+    type: IS_MEMBER ? 'o' : 'all', brand: 'all', brandF: 'all', brandsAll: false, m010: false, mToday: false,
     top: false,
     prov: null, region: null, panelOpen: false,
     near: null, nearErr: '', nearBusy: false, nearLimit: 50, nearR: 'all',
     favOnly: false, visitOnly: false, visitF: 'all'
   };
-  var SCR_BRANDS = [];
+  var SCR_BRANDS = [];              // 현재 칩에 표시 중인 스크린 브랜드 (data-f="b:i" 인덱스 기준)
+  var SCR_ALL_BRANDS = [];          // 더보기 펼친 전체 목록 (실제 브랜드 먼저 · 비브랜드 묶음 맨 끝)
+  var SCR_DEF_BRANDS = [];          // 기본 노출 목록 (상위 브랜드 + 파크야·바이킹·GTS)
 
   // filtered sets (updated in apply())
   var FILTERED = [];
@@ -2606,8 +2616,62 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     }
   }
 
+  // ---------- 스크린 브랜드 칩: 정렬(실제 브랜드 먼저 · 비브랜드 묶음은 맨 끝) + 작은 로고/심볼 배지 ----------
+  var BRAND_BUCKETS = ['개인 매장', '용품점·기타', '브랜드 미상'];   // 실제 브랜드가 아닌 묶음 → 칩/목록 맨 끝
+  var BRAND_PIN = ['파크야', '바이킹', 'GTS'];                       // 개수가 적어도 앞쪽에 바로 노출
+  var BRAND_BADGE = {
+    'GTR': { s: 'GTR', c: '#1D4ED8' },
+    '레저로': { s: '레저', c: '#0F766E' },
+    '마실': { s: '마실', c: '#C2410C' },
+    '기가파크골프': { s: '기가', c: '#6D28D9' },
+    '마이파크': { s: '마이', c: '#BE185D' },
+    '바이킹': { s: '바이', c: '#B91C1C' },
+    'GTS': { s: 'GTS', c: '#047857' },
+    '임팩트': { s: '임팩', c: '#B45309' },
+    '아사가오': { s: '아사', c: '#0E7490' },
+    '테라파크': { s: '테라', c: '#4338CA' },
+    '피닉스': { s: '피닉', c: '#BE123C' },
+    '플레이 파크골프': { s: '플레', c: '#15803D' },
+    '온파크': { s: '온파', c: '#0369A1' },
+    '더조은': { s: '더조', c: '#7E22CE' },
+    '아화': { s: '아화', c: '#0C6B47' },
+    '개인 매장': { s: '개인', c: '#64748B' },
+    '용품점·기타': { s: '용품', c: '#64748B' },
+    '브랜드 미상': { s: '미상', c: '#475569' }
+  };
+  var BRAND_COLORS = ['#1D4ED8', '#0F766E', '#C2410C', '#6D28D9', '#BE185D', '#047857', '#B45309', '#0E7490', '#4338CA', '#15803D', '#0369A1', '#7E22CE'];
+  function isBrandBucket(k) { return BRAND_BUCKETS.indexOf(k) >= 0; }
+  function brandSortCmp(bc) {
+    return function (a, b) {
+      var ab = isBrandBucket(a) ? 1 : 0, bb = isBrandBucket(b) ? 1 : 0;
+      if (ab !== bb) return ab - bb;                       // 실제 브랜드 먼저, 비브랜드 묶음은 맨 끝
+      return ((bc[b] || 0) - (bc[a] || 0)) || String(a).localeCompare(String(b), 'ko');
+    };
+  }
+  function brandShort(k) {
+    if (BRAND_BADGE[k]) return BRAND_BADGE[k].s;
+    var t = String(k || '').replace(/\s+/g, '');
+    if (/^[A-Za-z0-9]+$/.test(t)) return t.slice(0, 3).toUpperCase();
+    return t.slice(0, 2);
+  }
+  function brandColor(k) {
+    if (BRAND_BADGE[k]) return BRAND_BADGE[k].c;
+    var h = 0;
+    for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 9973;
+    return BRAND_COLORS[h % BRAND_COLORS.length];
+  }
+  function brandBadgeHTML(b) {
+    if (b === '파크야') {
+      var pm = document.getElementById('parkyaMark');
+      var src = pm ? (pm.getAttribute('src') || '') : '';
+      if (src) return '<img class="bico bimg" src="' + esc(src) + '" alt="" width="18" height="18" aria-hidden="true">';
+    }
+    return '<span class="bico" aria-hidden="true" style="--bc:' + brandColor(b) + '" data-s="' + esc(brandShort(b)) + '"></span>';
+  }
+
   function updateChips() {
     if (!chipsEl) return;
+    var moreHTML = '';
     if (IS_MEMBER) {
       var items = [];
       if (S.type === 'o') {
@@ -2628,13 +2692,26 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
             if (x.t === 's') { nS++; var b = x.bf || ''; if (b) bc[b] = (bc[b] || 0) + 1; }
           });
         }
-        SCR_BRANDS = Object.keys(bc).sort(function (a, b) { return bc[b] - bc[a] || a.localeCompare(b, 'ko'); }).slice(0, 8);
+        // 비브랜드 묶음(개인 매장·용품점·기타·브랜드 미상)은 맨 끝으로 → 실제 브랜드가 앞쪽에 노출
+        var allB = Object.keys(bc).sort(brandSortCmp(bc));
+        var realB = allB.filter(function (k) { return !isBrandBucket(k); });
+        var topB = realB.slice(0, 8);
+        BRAND_PIN.forEach(function (k) { if (bc[k] && topB.indexOf(k) < 0) topB.push(k); });   // 파크야·바이킹·GTS는 앞쪽에 바로 보이게
+        SCR_ALL_BRANDS = allB;
+        SCR_DEF_BRANDS = topB;
+        SCR_BRANDS = S.brandsAll ? allB : topB;
         items = [['all', '스크린 전체', nS, S.brandF === 'all']];
         SCR_BRANDS.forEach(function (b, i) { items.push(['b:' + i, b, bc[b], S.brandF === b]); });
+        if (SCR_ALL_BRANDS.length > SCR_DEF_BRANDS.length) {
+          moreHTML = S.brandsAll
+            ? '<button class="chip morechip" type="button" data-f="more" aria-expanded="true">접기<span class="n">▲</span></button>'
+            : '<button class="chip morechip" type="button" data-f="more" aria-expanded="false">브랜드 더보기<span class="n">+' + (SCR_ALL_BRANDS.length - SCR_DEF_BRANDS.length) + '</span></button>';
+        }
       }
       chipsEl.innerHTML = items.map(function (it) {
-        return '<button class="chip' + (it[3] ? ' on' : '') + '" data-f="' + it[0] + '">' + esc(it[1]) + '<span class="n">' + it[2] + '</span></button>';
-      }).join('');
+        var badge = (String(it[0]).indexOf('b:') === 0) ? brandBadgeHTML(it[1]) : '';
+        return '<button class="chip' + (it[3] ? ' on' : '') + '" data-f="' + it[0] + '">' + badge + esc(it[1]) + '<span class="n">' + it[2] + '</span></button>';
+      }).join('') + moreHTML;
       renderMyChips();
     } else {
       var nS = 0, nP = 0, n010 = 0, nT = 0, nV = 0;
@@ -3529,7 +3606,7 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     if (ev && ev.preventDefault) ev.preventDefault();
     S.near = null; S.nearBusy = false; S.nearLimit = NEAR_PAGE;
     if (IS_MEMBER) {
-      S.type = 'o'; S.cert = false; S.holes = 'all'; S.brandF = 'all';
+      S.type = 'o'; S.cert = false; S.holes = 'all'; S.brandF = 'all'; S.brandsAll = false;
       S.region = null; S.prov = null;
       clearSearch(); setTop(false); closeSheet();
       if (detailEl && !detailEl.hidden) closeDetail();
@@ -4215,7 +4292,7 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
   function resetMemberHomeState() {
     try {
       S.near = null; S.nearBusy = false; S.nearLimit = NEAR_PAGE;
-      S.type = 'o'; S.cert = false; S.holes = 'all'; S.brand = 'all'; S.brandF = 'all';
+      S.type = 'o'; S.cert = false; S.holes = 'all'; S.brand = 'all'; S.brandF = 'all'; S.brandsAll = false;
       S.m010 = false; S.mToday = false; S.top = false;
       S.favOnly = false; S.visitOnly = false; S.visitF = 'all';
       S.region = null; S.prov = null;
@@ -5829,7 +5906,7 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
       var isMapTab = (name === 'out' || name === 'scr');
       if (isMapTab && S.tab !== name) {
         S.type = name === 'out' ? 'o' : 's';
-        S.cert = false; S.holes = 'all'; S.brandF = 'all';
+        S.cert = false; S.holes = 'all'; S.brandF = 'all'; S.brandsAll = false;
         S.region = null; S.prov = null;
         clearSearch();
         vb = VB0.slice();
@@ -5982,6 +6059,7 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
         if (!b) return;
         var f = b.getAttribute('data-f');
         if (IS_MEMBER) {
+          if (f === 'more') { S.brandsAll = !S.brandsAll; updateChips(); return; }
           if (f === 'all') { S.cert = false; S.brandF = 'all'; }
           else if (f === 'cert') { S.cert = !S.cert; }
           else if (f.indexOf('b:') === 0) {
@@ -6022,7 +6100,12 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
       var bsel = $('brandSel');
       if (bsel) {
         var opts = ['<option value="all">전체 브랜드</option>'];
-        (CFG.brands || []).forEach(function (b) {
+        var blist = (CFG.brands || []).slice().sort(function (a, b) {
+          var ab = isBrandBucket(a.k) ? 1 : 0, bb = isBrandBucket(b.k) ? 1 : 0;
+          if (ab !== bb) return ab - bb;
+          return ((b.n | 0) - (a.n | 0)) || String(a.k).localeCompare(String(b.k), 'ko');
+        });
+        blist.forEach(function (b) {
           opts.push('<option value="' + esc(b.k) + '">' + esc(b.k) + ' (' + b.n + ')</option>');
         });
         bsel.innerHTML = opts.join('');

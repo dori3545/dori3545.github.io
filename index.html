@@ -1264,6 +1264,11 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
 /* 업체 사진 크게 보기 — 관리자 현황 모달(같은 z-index) 위에 뜨도록 */
 #photoView{z-index:85}
 
+/* 관리자 회원 목록 — 🗑️ 삭제 버튼 */
+.memdel{color:#B91C1C; border:1px solid #FCA5A5; background:#FEF2F2; white-space:nowrap}
+.memdel:hover{background:#FEE2E2}
+.memdel:disabled{opacity:.55; cursor:default}
+
 /* ---------- SEO: 전국 시·도별 파크골프장 안내 (외부 웹 배포 전용, 미니앱 CSS와 분리) ---------- */
 .seoguide{padding:18px 0 34px; margin-top:4px; border-top:1px solid var(--fill); color:var(--quiet); font-size:12.5px; line-height:1.65}
 .seoguide h2{font-size:16px; font-weight:800; color:var(--text); letter-spacing:-.02em; margin:0}
@@ -2026,6 +2031,30 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
     if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
     return d;
+  }
+  // 가짜·장난 전화번호 차단 필터 — 명백한 테스트·반복·연속 숫자 패턴을 걸러낸다.
+  // (휴대폰 번호만 검사 · 유선 번호는 기존 형식 검증만 한다)
+  var FAKE_LAST8 = ['12345678', '87654321', '12341234', '11112222', '01234567', '98765432'];
+  function isFakePhone(d) {
+    d = String(d || '').replace(/\D/g, '');
+    if (!/^01/.test(d)) return false;
+    var last8 = d.slice(-8);
+    if (!/^\d{8}$/.test(last8)) return false;
+    // 1) 뒷 8자리가 모두 같은 숫자 (00000000, 11111111, ..., 99999999)
+    if (/^(\d)\1{7}$/.test(last8)) return true;
+    // 2) 가운데 4자리 또는 끝 4자리가 모두 0000 (010-0000-1234 · 010-1234-0000)
+    var mid4 = d.length === 11 ? d.slice(3, 7) : '';
+    if (d.slice(-4) === '0000' || mid4 === '0000') return true;
+    // 3) 대표적인 테스트·연속 숫자 (1234-5678 · 8765-4321 · 1234-1234 · 1111-2222 · 0123-4567 · 9876-5432)
+    if (FAKE_LAST8.indexOf(last8) >= 0) return true;
+    // 4) 뒷 8자리가 오름차순/내림차순 연속 (01234567 · 12345678 · 23456789 · 98765432 · 87654321 · 76543210)
+    var asc = '01234567890123456789', desc = '98765432109876543210';
+    for (var i = 0; i < 3; i++) {
+      if (last8 === asc.substr(i, 8) || last8 === desc.substr(i, 8)) return true;
+    }
+    // 5) 010-0xxx / 010-1xxx — 실제로 쓰이지 않는 비정상 국번
+    if (d.length === 11 && d.indexOf('010') === 0 && (d.charAt(3) === '0' || d.charAt(3) === '1')) return true;
+    return false;
   }
 
   // ---------- geo & region indexes ----------
@@ -4417,8 +4446,10 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     html += '<h3 class="dashh">👥 가입 회원 목록 <span id="memCount"></span></h3>' +
       '<div class="memtools">' +
         '<input id="memSearch" type="search" autocomplete="off" placeholder="이름 · 연락처 · 지역 · 추천코드 검색" aria-label="가입 회원 검색">' +
+        '<button id="memDedupe" class="btn sm" type="button">🧹 중복 번호 정리</button>' +
         '<button id="memCsv" class="btn sm" type="button">📥 회원 CSV 다운로드</button>' +
         '<span class="memcsvmsg" id="memCsvMsg" role="status" aria-live="polite"></span>' +
+        '<span class="memcsvmsg" id="memOpMsg" role="status" aria-live="polite"></span>' +
       '</div>' +
       '<div id="adMembers"></div>' +
       // 🏢 사업자 회원·업체 등록 내역 (업종·사업자번호·대행요청 배지·광고 신청 상품·사진 미리보기·CSV)
@@ -4432,7 +4463,8 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     body.innerHTML = html;
     var ms = $('memSearch'); if (ms) ms.addEventListener('input', function () { renderMembersTable(); });
     var mc = $('memCsv'); if (mc) mc.addEventListener('click', downloadMembersCsv);
-    var adBox = $('adMembers'); if (adBox) adBox.innerHTML = '<div class="dashload">👥 회원 목록을 불러오는 중…</div>';
+    var md = $('memDedupe'); if (md) md.addEventListener('click', dedupeMembers);
+    var adBox = $('adMembers'); if (adBox) { adBox.innerHTML = '<div class="dashload">👥 회원 목록을 불러오는 중…</div>'; adBox.addEventListener('click', onMembersTableClick); }
     var bs = $('bizSearch'); if (bs) bs.addEventListener('input', function () { renderBusinessesTable(); });
     var bcs = $('bizCsv'); if (bcs) bcs.addEventListener('click', downloadBusinessesCsv);
     var bizBox = $('adBusinesses'); if (bizBox) bizBox.innerHTML = '<div class="dashload">🏢 사업자 회원·업체 등록 내역을 불러오는 중…</div>';
@@ -4459,10 +4491,51 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     if (!MEMBERS_LOADED) return;
     if (!MEMBERS_CACHE.length) { box.innerHTML = '<div class="dashempty">아직 가입한 회원이 없습니다.</div>'; return; }
     if (!list.length) { box.innerHTML = '<div class="dashempty">검색 결과가 없습니다.</div>'; return; }
-    box.innerHTML = '<div class="dtablewrap"><table class="dtable memtable"><thead><tr><th>이름</th><th>연락처</th><th>지역</th><th>추천코드</th><th>추천인</th><th>마케팅</th><th>가입일시</th></tr></thead><tbody>' +
+    box.innerHTML = '<div class="dtablewrap"><table class="dtable memtable"><thead><tr><th>이름</th><th>연락처</th><th>지역</th><th>추천코드</th><th>추천인</th><th>마케팅</th><th>가입일시</th><th>삭제</th></tr></thead><tbody>' +
       list.map(function (m) {
-        return '<tr><td><b>' + dashEsc(m.name) + '</b></td><td>' + dashEsc(m.phone) + '</td><td>' + dashEsc(memberRegion(m)) + '</td><td>' + dashEsc(m.ref_code || '-') + '</td><td>' + dashEsc(m.referred_by || '-') + '</td><td>' + (m.marketing_agreed ? '동의' : '-') + '</td><td>' + dashEsc(dashDateTime(m.created_at)) + '</td></tr>';
+        return '<tr><td><b>' + dashEsc(m.name) + '</b></td><td>' + dashEsc(m.phone) + '</td><td>' + dashEsc(memberRegion(m)) + '</td><td>' + dashEsc(m.ref_code || '-') + '</td><td>' + dashEsc(m.referred_by || '-') + '</td><td>' + (m.marketing_agreed ? '동의' : '-') + '</td><td>' + dashEsc(dashDateTime(m.created_at)) + '</td>' +
+          '<td><button type="button" class="btn sm memdel" data-memdel="' + dashEsc(m.id) + '" data-name="' + dashEsc(m.name || '') + '">🗑️ 삭제</button></td></tr>';
       }).join('') + '</tbody></table></div>';
+  }
+  // 🗑️ 회원 삭제(confirm 후 RPC · 목록 즉시 갱신)
+  function onMembersTableClick(e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-memdel]') : null;
+    if (!b) return;
+    var id = b.getAttribute('data-memdel');
+    var nm = b.getAttribute('data-name') || '';
+    try { if (typeof window.confirm === 'function' && !window.confirm((nm ? nm + ' 회원' : '이 회원') + '을(를) 삭제할까요? 삭제하면 되돌릴 수 없어요.')) return; } catch (e2) {}
+    var th = adminTokenHash();
+    var msg = $('memOpMsg');
+    if (!th) { if (msg) msg.textContent = '관리자 인증이 필요해요. 다시 로그인해 주세요.'; return; }
+    b.disabled = true;
+    supaRpc('delete_parkmap_admin_member', { p_token: th, p_id: id }).then(function (j) {
+      if (j && j.ok) {
+        if (msg) msg.textContent = '🗑️ ' + (nm || '회원') + ' 삭제 완료' + (typeof j.remaining === 'number' ? ' · 남은 회원 ' + j.remaining + '명' : '');
+        loadAdminMembers();
+      } else {
+        b.disabled = false;
+        if (msg) msg.textContent = (j && j.error === 'unauthorized') ? '관리자 인증이 만료되었어요. 다시 로그인해 주세요.' : '삭제하지 못했어요. 다시 시도해 주세요.';
+      }
+    });
+  }
+  // 🧹 중복 번호 일괄 정리(confirm 후 RPC · 같은 번호는 최신·마케팅 동의 1건만 남김)
+  function dedupeMembers() {
+    var th = adminTokenHash();
+    var msg = $('memOpMsg');
+    if (!th) { if (msg) msg.textContent = '관리자 인증이 필요해요. 다시 로그인해 주세요.'; return; }
+    try { if (typeof window.confirm === 'function' && !window.confirm('같은 연락처로 중복 가입된 회원 중 1명만 남기고 나머지를 정리할까요?')) return; } catch (e2) {}
+    var btn = $('memDedupe'); if (btn) btn.disabled = true;
+    supaRpc('dedupe_parkmap_admin_members', { p_token: th }).then(function (j) {
+      if (btn) btn.disabled = false;
+      if (j && j.ok) {
+        if (msg) msg.textContent = (j.removed > 0)
+          ? ('🧹 중복 번호 ' + (j.groups | 0) + '개 · ' + (j.removed | 0) + '건 정리 완료' + (typeof j.remaining === 'number' ? ' · 남은 회원 ' + j.remaining + '명' : ''))
+          : '🧹 정리할 중복 번호가 없어요.';
+        loadAdminMembers();
+      } else {
+        if (msg) msg.textContent = (j && j.error === 'unauthorized') ? '관리자 인증이 만료되었어요. 다시 로그인해 주세요.' : '중복 번호를 정리하지 못했어요. 다시 시도해 주세요.';
+      }
+    });
   }
   function loadAdminMembers() {
     var box = $('adMembers'); if (!box) return;
@@ -5209,7 +5282,8 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     var mkt = $('gMkt') ? $('gMkt').checked : false;
     var errs = [];
     if (!name) errs.push('이름을 입력해 주세요.');
-    if (!/^01[016789]\d{7,8}$/.test(digits)) errs.push('휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)');
+    if (!/^01[016789]\d{7,8}$/.test(digits)) errs.push('휴대폰 번호를 정확히 입력해 주세요. (예: 010-3849-2017)');
+    else if (isFakePhone(digits)) errs.push('올바른 휴대폰 번호를 입력해 주세요.');
     if (!sc || !gc) errs.push('거주 지역의 시·도와 시·군·구를 모두 선택해 주세요.');
     if (!terms) errs.push('[필수] 이용약관에 동의해 주세요.');
     if (!mkt) errs.push('[필수] 광고·마케팅 정보 수신 동의에 체크해 주세요.');
@@ -5327,7 +5401,8 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     if (bzD.length !== 10) errs.push('사업자등록번호를 10자리 숫자로 정확히 입력해 주세요. (예: 123-45-67890)');
     if (!name) errs.push('상호명을 입력해 주세요.');
     if (!owner) errs.push('대표자명을 입력해 주세요.');
-    if (!/^0\d{8,10}$/.test(phDigits)) errs.push('연락처를 정확히 입력해 주세요. (예: 010-1234-5678)');
+    if (!/^0\d{8,10}$/.test(phDigits)) errs.push('연락처를 정확히 입력해 주세요. (예: 010-3849-2017)');
+    else if (isFakePhone(phDigits)) errs.push('올바른 휴대폰 번호를 입력해 주세요.');
     if (!addr) errs.push('매장·업체 주소를 입력해 주세요.');
     if (BIZ_CATS.indexOf(cat) < 0) errs.push('업종을 선택해 주세요.');
     if (!terms) errs.push('[필수] 이용약관에 동의해 주세요.');

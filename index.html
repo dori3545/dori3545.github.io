@@ -38,6 +38,7 @@
 <meta name="twitter:image:alt" content="파크맵 (PARKMAP) — 전국 파크골프장 · 스크린 파크골프장 지도">
 <!-- SEO-VERIFY-START: 네이버·구글·빙 소유확인 메타태그 (set_url.py가 자동 생성) -->
 <meta name="naver-site-verification" content="9845583e213fd7a57842b7a71dea2462d76bd60a">
+<meta name="naver-site-verification" content="3773829fc89953015fd0764ad510c062b2186ef8">
 <meta name="google-site-verification" content="Cepwmi1FQQVkPJQ1mtTPeRUjjWLEBszbK9nfmz1-Utw">
 <meta name="google-site-verification" content="bul1dZLCgte5o81w_i88E_2WoJDspCWuFq-eL4w_iJg">
 <!-- SEO-VERIFY-END -->
@@ -1159,6 +1160,24 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
 /* 미니앱 등 클립보드 API 가 막힌 화면: 복사 실패 시 길게 눌러 직접 선택·복사할 수 있게 허용 */
 #detail .smsmsg, #detail .copymsg, #detail .addrwrap, #detail .tipmsg, #detail .vmsg, #detail .visitstate, #detail .fdetail{-webkit-user-select:text; user-select:text}
 
+/* 👥 사원 계정 관리 · 📊 가입 회원 목록 (관리자 전용) */
+.accdesc{font-size:12.5px; color:var(--quiet); line-height:1.5; margin:4px 2px 10px}
+.accform{background:var(--fill); border-radius:14px; padding:4px 12px 12px}
+.accmsgs{font-size:12.5px; font-weight:700; color:#166534; min-height:18px; margin:8px 2px 0}
+.btn.danger{color:#B91C1C}
+.b-on{font-weight:800; color:#166534; white-space:nowrap}
+.b-off{font-weight:800; color:#B91C1C; white-space:nowrap}
+.accbtns{white-space:nowrap}
+.acctable{min-width:560px}
+.memtools{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:0 0 8px}
+.memtools input[type=search]{flex:1 1 200px; min-width:0; height:40px; border:0; border-radius:12px; background:var(--fill); padding:0 12px; font-size:13.5px; outline:none}
+.memtools input[type=search]:focus{box-shadow:0 0 0 2px var(--key)}
+.memcsvmsg{flex:1 1 100%; font-size:11.5px; color:var(--quiet)}
+.memtable{min-width:760px}
+.pwdbox{padding:0 16px 6px}
+.pwdbox > .btn{width:100%; justify-content:center}
+.pwdform{background:var(--fill); border-radius:14px; padding:4px 12px 12px; margin-top:8px}
+
 /* ---------- SEO: 전국 시·도별 파크골프장 안내 (외부 웹 배포 전용, 미니앱 CSS와 분리) ---------- */
 .seoguide{padding:18px 0 34px; margin-top:4px; border-top:1px solid var(--fill); color:var(--quiet); font-size:12.5px; line-height:1.65}
 .seoguide h2{font-size:16px; font-weight:800; color:var(--text); letter-spacing:-.02em; margin:0}
@@ -1645,6 +1664,23 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
       <button class="btn sm" type="button" id="dashRefresh">🔄 새로고침</button>
       <button class="iconbtn" type="button" data-dclose aria-label="닫기">×</button>
     </div>
+    <div class="pwdbox" id="pwdBox">
+      <button class="btn sm" type="button" id="pwdToggle" aria-expanded="false">🔑 관리자 비밀번호 변경</button>
+      <form id="pwdForm" class="pwdform" hidden novalidate autocomplete="off">
+        <label class="fld"><span class="lb">현재 비밀번호</span>
+          <input type="password" id="pwdOld" autocomplete="current-password" maxlength="64" placeholder="현재 관리자 비밀번호">
+        </label>
+        <label class="fld"><span class="lb">새 비밀번호 (8자 이상)</span>
+          <input type="password" id="pwdNew" autocomplete="new-password" maxlength="64" placeholder="새 관리자 비밀번호">
+        </label>
+        <label class="fld"><span class="lb">새 비밀번호 확인</span>
+          <input type="password" id="pwdNew2" autocomplete="new-password" maxlength="64" placeholder="새 비밀번호 한 번 더">
+        </label>
+        <div class="err" id="pwdErr" role="alert"></div>
+        <div class="accmsgs" id="pwdMsg" role="status" aria-live="polite"></div>
+        <button type="submit" class="btn primary wide" id="pwdSubmit" style="margin-top:8px">비밀번호 변경</button>
+      </form>
+    </div>
     <div class="sbody" id="adBody"></div>
   </div>
 </div>
@@ -1658,10 +1694,10 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
         <div class="gname">PARKMAP ADMIN</div>
       </div>
       <h2 class="gtitle" id="maTitle">관리자 로그인</h2>
-      <p class="gdesc">대표님 전용 관리자 모드입니다. 아이디와 비밀번호를 입력하면 📊 관리자 현황을 볼 수 있어요.</p>
+      <p class="gdesc">대표님 전용 관리자 모드입니다. 관리자 전화번호와 비밀번호를 모두 입력하면 📊 관리자 현황과 가입 회원 목록을 볼 수 있어요.</p>
       <form id="maForm" novalidate>
-        <label class="fld"><span class="lb">아이디</span>
-          <input type="text" id="maUser" autocomplete="username" maxlength="40" autocapitalize="off" spellcheck="false" placeholder="관리자 아이디">
+        <label class="fld"><span class="lb">관리자 전화번호</span>
+          <input type="tel" id="maPhone" inputmode="numeric" autocomplete="tel" maxlength="20" placeholder="010-0000-0000">
         </label>
         <label class="fld"><span class="lb">비밀번호</span>
           <input type="password" id="maPass" autocomplete="current-password" maxlength="64" placeholder="비밀번호">
@@ -1669,7 +1705,7 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
         <div class="err" id="maErr" role="alert"></div>
         <button type="submit" class="btn primary wide" id="maSubmit" style="margin-top:10px">로그인</button>
       </form>
-      <p class="gfine">비밀번호는 SHA-256 해시로만 확인하며 이 기기에 비밀번호를 저장하지 않습니다.</p>
+      <p class="gfine">전화번호와 비밀번호는 SHA-256 해시로만 확인하며 이 기기에 저장하지 않습니다. 인증 후에는 다음 방문부터 다시 입력하지 않아도 됩니다.</p>
     </div>
   </div>
 </div>
@@ -1706,12 +1742,13 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
   var DATA_KEY = 'PMD26-7c41b9e2-KX9';
   var FOOD_KEY = 'PMF26-3f8ad61c-QV4';
   var SVGNS = 'http://www.w3.org/2000/svg';
-  // 영업지도·관리자 로그인 (아이디 dori3545 · 비밀번호는 SHA-256 해시로만 검증 · 평문 없음)
+  // 아화 영업관리 맵·관리자 로그인 (아이디 dori3545 · 비밀번호·관리자 전화번호는 SHA-256 해시로만 검증 · 평문 없음)
   var SALES_USER = 'dori3545';
   var SALES_HASH = 'da0c7ac5fedbf076cbfd483b56ef1600f41e67e57cf1e3d4525753714acac429';
+  var ADMIN_PHONE_HASH = 'ba7892375ab150ea65b8b64bcbeb6aee2f3bd4e1bead5047174eb99fe6a19add';  // 회원용 관리자 인증용 전화번호(숫자만) SHA-256 — 평문 번호는 코드에 넣지 않는다
   var SALES_DATA_KEY = 'PMS26-9d15c7a4-RT2';
-  var LS_SALES = 'pg_sales_auth_v1';      // 영업지도 로그인 유지 토큰
-  var LS_MADMIN = 'pg_admin_mode_v1';     // 회원용 파크맵 관리자 로그인 상태
+  var LS_SALES = 'pg_sales_auth_v1';      // 영업지도 로그인 유지 토큰(세션 토큰의 SHA-256 해시 + 역할)
+  var LS_MADMIN = 'pg_admin_mode_v1';     // 회원용 파크맵 관리자 인증 상태(전화번호 해시 + 비밀번호 해시 + 세션 토큰 해시)
   var LS_MYPARKS = 'pg_parks_my_v1';      // 회원: 즐겨찾기·방문 도장
   var LS_SALES_VISITS = 'pg_sales_visits_v1';  // 영업: 방문 체크·메모
   var LS_VISITOR = 'pg_visitor_id_v1';    // 방문자 식별자 (무작위 · 개인정보 아님)
@@ -3640,23 +3677,83 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     curDetailIdx = null;
   }
 
-  // ================= 영업지도 관리자 로그인 게이트 · 회원용 파크맵 관리자 모드 · 📊 관리자 현황 =================
-  var adminPass = '';      // 관리자 비밀번호는 메모리에만 둔다 (저장 안 함 · 서버 RPC 인자로만 사용)
+  // ================= 아화 영업관리 맵 로그인 · 회원용 파크맵 관리자 모드 · 📊 관리자 현황 · 👥 사원 계정 =================
+  var adminPass = '';          // 방금 로그인한 관리자 비밀번호 (메모리에만 · 저장 안 함 · 서버 RPC 인자로만 사용)
   var pendingDash = false;
   var visitPingStarted = false, visitPingTimer = null, visitPingLast = 0;
+  var MEMBERS_CACHE = [];      // 관리자 현황 — 가입 회원 목록
+  var MEMBERS_LOADED = false;
+  var ACC_CACHE = [];          // 사원 계정 목록
+  var HEX64_RE = /^[0-9a-f]{64}$/;
+  var MINI_DASH_MSG = '미니앱에서는 보안상 외부 DB 조회가 차단됩니다. parkmap.co.kr/sales.html 웹에서 확인해 주세요';
 
-  function isSalesAuthed() {
+  function readAuthRec(key) { try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+  function writeAuthRec(key, obj) { try { localStorage.setItem(key, JSON.stringify(obj)); return true; } catch (e) { return false; } }
+  function isMiniEnv() { return !!CFG.isMini; }
+  function supaRpc(name, params) {
+    var s = CFG.supabase || null;
+    if (!s || !s.url || !s.anon_key || typeof fetch !== 'function') return Promise.resolve(null);
     try {
-      var raw = localStorage.getItem(LS_SALES);
-      if (!raw) return false;
-      var a = JSON.parse(raw);
-      return !!(a && a.u === SALES_USER && a.h === SALES_HASH);
-    } catch (e) { return false; }
+      var pr = fetch(s.url + '/rest/v1/rpc/' + name, {
+        method: 'POST',
+        headers: { apikey: s.anon_key, Authorization: 'Bearer ' + s.anon_key, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(params || {})
+      });
+      if (!pr || typeof pr.then !== 'function') return Promise.resolve(null);
+      return Promise.resolve(pr).then(function (r) {
+        if (!r || !r.ok || typeof r.json !== 'function') return null;
+        return Promise.resolve(r.json()).then(function (j) { return j; }, function () { return null; });
+      }, function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
   }
-  function saveSalesAuth() {
-    try { localStorage.setItem(LS_SALES, JSON.stringify({ u: SALES_USER, h: SALES_HASH, at: new Date().toISOString() })); } catch (e) {}
+
+  // ---------- 로그인 상태 ----------
+  // 영업지도(pg_sales_auth_v1)
+  //   최고 관리자: { u:'dori3545', role:'superadmin', dn:'대표님', h:SALES_HASH, th:<세션토큰 SHA-256>, at }
+  //   영업사원  : { u:<아이디>, role:'staff', dn:<이름>, th:<세션토큰 SHA-256>, at }
+  //   (이전 버전 { u:'dori3545', h:SALES_HASH } 도 최고 관리자로 인정 — 토큰이 없으므로 현황 첫 조회 때 한 번만 다시 로그인)
+  function salesAuthRec() {
+    var a = readAuthRec(LS_SALES);
+    if (!a || typeof a !== 'object') return null;
+    if (a.role === 'staff') return (a.u && HEX64_RE.test(String(a.th || ''))) ? a : null;
+    if (a.u === SALES_USER && (a.h === SALES_HASH || (a.role === 'superadmin' && HEX64_RE.test(String(a.th || ''))))) {
+      return { u: SALES_USER, role: 'superadmin', dn: a.dn || '대표님', h: SALES_HASH, th: HEX64_RE.test(String(a.th || '')) ? a.th : '', at: a.at || '' };
+    }
+    return null;
   }
-  function clearSalesAuth() { try { localStorage.removeItem(LS_SALES); } catch (e) {} }  // 토큰(hash)만 지우고 비번 없음
+  function salesRole() { var a = salesAuthRec(); return a ? a.role : ''; }
+  function isSalesAuthed() { return !!salesRole(); }
+  function isSuperAdmin() { return salesRole() === 'superadmin'; }
+  function salesTokenHash() { var a = salesAuthRec(); return (a && HEX64_RE.test(String(a.th || ''))) ? a.th : ''; }
+
+  // 회원용 파크맵 관리자 인증(pg_admin_mode_v1) — 전화번호 + 비밀번호 2중 확인 (둘 다 SHA-256 해시만 저장)
+  //   { u:'dori3545', role:'superadmin', dn:'대표님', ph:ADMIN_PHONE_HASH, h:SALES_HASH, th:<세션토큰 SHA-256>, at }
+  function memberAdminRec() {
+    var a = readAuthRec(LS_MADMIN);
+    if (!a || typeof a !== 'object') return null;
+    if (a.role !== 'superadmin' || a.u !== SALES_USER || a.ph !== ADMIN_PHONE_HASH) return null;
+    if (a.h !== SALES_HASH && !HEX64_RE.test(String(a.th || ''))) return null;
+    return a;
+  }
+  function isMemberAdmin() { return IS_MEMBER ? !!memberAdminRec() : isSuperAdmin(); }
+  function adminTokenHash() {
+    if (IS_MEMBER) { var m = memberAdminRec(); return (m && HEX64_RE.test(String(m.th || ''))) ? m.th : ''; }
+    return salesTokenHash();
+  }
+  function adminCredParams() {
+    var th = adminTokenHash();
+    if (th) return { p_pass_hash: th };
+    if (adminPass) return { p_pass: adminPass };
+    return null;
+  }
+  function dropAdminToken() {
+    if (IS_MEMBER) {
+      var m = memberAdminRec(); if (m && m.th) { m.th = ''; writeAuthRec(LS_MADMIN, m); }
+    } else {
+      var a = salesAuthRec(); if (a && a.th) { a.th = ''; if (a.role === 'superadmin') a.h = SALES_HASH; writeAuthRec(LS_SALES, a); }
+    }
+  }
+  function clearSalesAuth() { try { localStorage.removeItem(LS_SALES); } catch (e) {} }
 
   // 영업지도 데이터 복호화 — 로그인 성공 후에만 푼다 (HTML에는 PG_SALES_ENC 난독화 블롭만 존재)
   function unlockSalesData() {
@@ -3676,9 +3773,16 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     rebuildItems();
   }
   function updateSalesChrome() {
-    var authed = isSalesAuthed();
+    var role = salesRole(), authed = !!role, sup = role === 'superadmin';
     var lo = $('salesLogout'); if (lo) lo.hidden = !authed;
-    var sb = $('adminStatsBtn'); if (sb) sb.hidden = !authed;
+    var sb = $('adminStatsBtn'); if (sb) sb.hidden = !sup;
+    var ab = $('accountsBtn'); if (ab) ab.hidden = !sup;
+    var who = $('salesWho');
+    if (who) {
+      var a = salesAuthRec();
+      who.hidden = !authed;
+      who.textContent = sup ? '대표님' : (role === 'staff' ? (((a && a.dn) || '사원') + ' 사원') : '');
+    }
     if (document.body && document.body.classList) document.body.classList.toggle('sales-locked', !authed);
   }
   function openSalesGate() {
@@ -3690,32 +3794,63 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     try { var p = $('sgPass'); if (p) p.value = ''; } catch (e2) {}
   }
   function closeSalesGate() { var g = $('salesGate'); if (g) g.hidden = true; }
+
   function submitSalesLogin(ev) {
     if (ev && ev.preventDefault) ev.preventDefault();
     var uEl = $('sgUser'), pEl = $('sgPass'), err = $('sgErr');
-    var u = uEl ? String(uEl.value || '').trim() : '';
+    var u = uEl ? String(uEl.value || '').trim().toLowerCase() : '';
     var pw = pEl ? String(pEl.value || '') : '';
     if (!u || !pw) { if (err) err.textContent = '아이디와 비밀번호를 모두 입력해 주세요.'; return; }
-    if (u !== SALES_USER || sha256Hex(pw) !== SALES_HASH) {
-      if (err) err.textContent = '아이디 또는 비밀번호가 올바르지 않습니다.';
+    var ph = sha256Hex(pw);
+    function fail(msg) {
+      if (err) err.textContent = msg || '아이디 또는 비밀번호가 올바르지 않습니다.';
       if (pEl) { try { pEl.value = ''; pEl.focus(); } catch (e) {} }
+    }
+    // 미니앱(오프라인): dori3545 + 내장 SALES_HASH 로컬 검증 폴백 (웹은 항상 DB 최신 해시로 RPC 검증)
+    if (isMiniEnv()) {
+      if (u === SALES_USER && ph === SALES_HASH) {
+        adminPass = pw;
+        writeAuthRec(LS_SALES, { u: SALES_USER, role: 'superadmin', dn: '대표님', h: SALES_HASH, th: '', at: new Date().toISOString() });
+        if (err) err.textContent = '';
+        if (SALES_LOCKED) unlockSalesData();
+        if (pEl) { try { pEl.value = ''; } catch (e) {} }
+        closeSalesGate(); updateSalesChrome(); apply();
+        if (pendingDash) { pendingDash = false; openDashModal(); loadAdminStats(); }
+        return;
+      }
+      fail(u === SALES_USER ? '아이디 또는 비밀번호가 올바르지 않습니다.' : '미니앱에서는 대표님 계정만 로그인할 수 있어요. 사원 계정은 parkmap.co.kr/sales.html 웹에서 로그인해 주세요.');
       return;
     }
-    if (err) err.textContent = '';
-    adminPass = pw;
-    saveSalesAuth();
-    if (SALES_LOCKED) unlockSalesData();
-    if (pEl) { try { pEl.value = ''; } catch (e) {} }
-    closeSalesGate();
-    updateSalesChrome();
-    apply();
-    if (pendingDash) { pendingDash = false; openDashModal(); loadAdminStats(); }
+    // 웹: Supabase sales_login RPC 로 DB 에 저장된 현재 해시(최고 관리자 비번 · 사원 계정)와 비교
+    var btn = $('sgSubmit'); if (btn) btn.disabled = true;
+    supaRpc('sales_login', { p_username: u, p_password_hash: ph }).then(function (j) {
+      if (btn) btn.disabled = false;
+      if (j == null) { fail('서버에 연결할 수 없어요. 네트워크를 확인한 뒤 다시 시도해 주세요.'); return; }
+      if (!j.ok || !j.token) { fail('아이디 또는 비밀번호가 올바르지 않습니다.'); return; }
+      var th = sha256Hex(String(j.token));
+      if (err) err.textContent = '';
+      if (SALES_LOCKED) unlockSalesData();
+      if (pEl) { try { pEl.value = ''; } catch (e) {} }
+      if (j.role === 'superadmin') {
+        adminPass = pw;
+        writeAuthRec(LS_SALES, { u: SALES_USER, role: 'superadmin', dn: '대표님', h: ph, th: th, at: new Date().toISOString() });
+        closeSalesGate(); updateSalesChrome(); apply();
+        if (pendingDash) { pendingDash = false; openDashModal(); loadAdminStats(); }
+        return;
+      }
+      adminPass = '';
+      writeAuthRec(LS_SALES, { u: String(j.username || u), role: 'staff', dn: String(j.display_name || u), th: th, at: new Date().toISOString() });
+      pendingDash = false;
+      closeSalesGate(); updateSalesChrome(); apply();
+    });
   }
   function salesLogout() {
     clearSalesAuth();
     adminPass = '';
+    ACC_CACHE = []; MEMBERS_CACHE = []; MEMBERS_LOADED = false;
     lockSalesData();
     closeDashModal();
+    closeAccountsModal();
     var dt = $('detail'); if (dt) dt.hidden = true;
     if (document.body) document.body.style.overflow = '';
     apply();
@@ -3723,25 +3858,12 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     if (!IS_MEMBER) openSalesGate();
   }
 
-  // ---------- 회원용 파크맵 관리자 모드 (?admin=1 프리패스 / 관리자 로그인) ----------
-  function isMemberAdmin() {
-    if (IS_MEMBER) {
-      try {
-        if (typeof isAdminQuery === 'function' && isAdminQuery()) return true;
-        var raw = localStorage.getItem(LS_ADMIN);
-        if (raw) { var a = JSON.parse(raw); if (a && a.admin) return true; }
-        var m = localStorage.getItem(LS_MADMIN);
-        if (m) { var t = JSON.parse(m); if (t && t.u === SALES_USER && t.h === SALES_HASH) return true; }
-      } catch (e) {}
-      return false;
-    }
-    return isSalesAuthed();
-  }
+  // ---------- 회원용 파크맵 관리자 모드 (?admin=1 관리자 링크 · 🔑 관리자 로그인 → 전화번호 + 비밀번호) ----------
   function updateAdminChrome() {
     var b = $('adminStatsBtn');
-    if (b) b.hidden = !(isMemberAdmin() || (!IS_MEMBER && isSalesAuthed()));
+    if (b) b.hidden = !isMemberAdmin();
     var lo = $('salesLogout');
-    if (lo) lo.hidden = IS_MEMBER || !isSalesAuthed();
+    if (lo) lo.hidden = true;
   }
   function openAdminAuth(why) {
     if (!IS_MEMBER) {
@@ -3754,34 +3876,59 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     g.hidden = false;
     if (document.body) document.body.style.overflow = 'hidden';
     var e = $('maErr'); if (e) e.textContent = '';
-    var u = $('maUser'); if (u) u.value = SALES_USER;
-    var p = $('maPass'); if (p) { p.value = ''; try { p.focus(); } catch (e2) {} }
+    var ph = $('maPhone'); if (ph) { ph.value = ''; try { ph.focus(); } catch (e3) {} }
+    var p = $('maPass'); if (p) p.value = '';
   }
   function closeAdminAuth() {
     var g = $('mAdminGate'); if (!g) return;
     g.hidden = true;
-    if (document.body && (!detailEl || detailEl.hidden) && (!gateEl || gateEl.hidden)) document.body.style.overflow = '';
+    if (document.body && (!detailEl || detailEl.hidden) && (!gateEl || gateEl.hidden) && (!($('adminDash') && !$('adminDash').hidden))) document.body.style.overflow = '';
+    // ?admin=1 관리자 링크로 들어왔는데 인증하지 않고 닫은 경우 → 회원 가입 게이트로 이어지게
+    if (IS_MEMBER && !readMember() && gateEl && gateEl.hidden) { try { openGate('intro'); } catch (e2) {} }
   }
   function submitMemberAdminLogin(ev) {
     if (ev && ev.preventDefault) ev.preventDefault();
-    var uEl = $('maUser'), pEl = $('maPass'), err = $('maErr');
-    var u = uEl ? String(uEl.value || '').trim() : '';
+    var phEl = $('maPhone'), pEl = $('maPass'), err = $('maErr');
+    var phoneDigits = phEl ? String(phEl.value || '').replace(/\D/g, '') : '';
     var pw = pEl ? String(pEl.value || '') : '';
-    if (!u || !pw) { if (err) err.textContent = '아이디와 비밀번호를 모두 입력해 주세요.'; return; }
-    if (u !== SALES_USER || sha256Hex(pw) !== SALES_HASH) {
-      if (err) err.textContent = '아이디 또는 비밀번호가 올바르지 않습니다.';
+    if (!phoneDigits || !pw) { if (err) err.textContent = '전화번호와 비밀번호를 모두 입력해 주세요.'; return; }
+    var phoneHash = sha256Hex(phoneDigits), pwHash = sha256Hex(pw);
+    function wrong() {
+      if (err) err.textContent = '전화번호 또는 비밀번호가 올바르지 않습니다.';
       if (pEl) { try { pEl.value = ''; pEl.focus(); } catch (e) {} }
+    }
+    function finish(th, hashUsed) {
+      adminPass = pw;
+      writeAuthRec(LS_MADMIN, { u: SALES_USER, role: 'superadmin', dn: '대표님', ph: phoneHash, h: hashUsed || pwHash, th: th || '', at: new Date().toISOString() });
+      if (err) err.textContent = '';
+      if (pEl) { try { pEl.value = ''; } catch (e) {} }
+      if (phEl) { try { phEl.value = ''; } catch (e) {} }
+      updateAdminChrome();
+      updateChip();
+      if (LOCKED) { try { unlockData(); apply(); } catch (e2) {} }
+      closeAdminAuth();
+      checkMemberGate();
+      apply();
+      if (pendingDash || isAdminQuery()) { pendingDash = false; openDashModal(); loadAdminStats(); }
+    }
+    // 미니앱(오프라인): 로컬 내장 해시 폴백
+    if (isMiniEnv()) {
+      if (phoneHash !== ADMIN_PHONE_HASH || pwHash !== SALES_HASH) { wrong(); return; }
+      finish('', SALES_HASH);
       return;
     }
-    adminPass = pw;
-    try { localStorage.setItem(LS_MADMIN, JSON.stringify({ u: SALES_USER, h: SALES_HASH, at: new Date().toISOString() })); } catch (e) {}
-    if (pEl) { try { pEl.value = ''; } catch (e) {} }
-    closeAdminAuth();
-    updateAdminChrome();
-    updateChip();
-    apply();
-    checkMemberGate();     // 로그인 전 미가입 상태였다면 관리자 프리패스로 열어준다
-    if (pendingDash) { pendingDash = false; openDashModal(); loadAdminStats(); }
+    // 웹: 전화번호 해시는 로컬로 빠르게 거르고, 비밀번호는 Supabase verify_parkmap_admin RPC 로 DB 최신 해시와 검증
+    if (phoneHash !== ADMIN_PHONE_HASH) { wrong(); return; }
+    var btn = $('maSubmit'); if (btn) btn.disabled = true;
+    supaRpc('verify_parkmap_admin', { p_phone_hash: phoneHash, p_pass_hash: pwHash }).then(function (j) {
+      if (btn) btn.disabled = false;
+      if (j == null) {
+        if (err) err.textContent = '서버에 연결할 수 없어요. 네트워크를 확인한 뒤 다시 시도해 주세요.';
+        return;
+      }
+      if (!j.ok || !j.token) { wrong(); return; }
+      finish(sha256Hex(String(j.token)), pwHash);
+    });
   }
   function checkMemberGate() {
     if (!IS_MEMBER) return;
@@ -3791,7 +3938,7 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     }
   }
 
-  // ---------- 📊 관리자 현황 대시보드 (Supabase SECURITY DEFINER RPC · 비밀번호 검증) ----------
+  // ---------- 📊 관리자 현황 대시보드 (Supabase SECURITY DEFINER RPC · 최고 관리자 전용) ----------
   function openDashModal() {
     var m = $('adminDash'); if (!m) return;
     m.hidden = false;
@@ -3800,11 +3947,13 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
   function closeDashModal() {
     var m = $('adminDash'); if (!m || m.hidden) return;
     m.hidden = true;
-    if (document.body && (!detailEl || detailEl.hidden) && (!gateEl || gateEl.hidden)) document.body.style.overflow = '';
+    if (document.body && (!detailEl || detailEl.hidden) && (!gateEl || gateEl.hidden) && !($('accModal') && !$('accModal').hidden) && !($('mAdminGate') && !$('mAdminGate').hidden)) document.body.style.overflow = '';
   }
   function adminStatsOpen() {
-    if (!isMemberAdmin() && !isSalesAuthed()) return;
-    if (!adminPass) { openAdminAuth('dash'); return; }
+    var sup = IS_MEMBER ? isMemberAdmin() : isSuperAdmin();
+    if (!sup) return;
+    // 세션 토큰(저장된 해시)도 없고 방금 비밀번호도 없으면 한 번만 다시 확인. 미니앱은 오프라인이라 바로 안내 화면으로.
+    if (!adminPass && !adminTokenHash() && !isMiniEnv()) { openAdminAuth('dash'); return; }
     openDashModal();
     loadAdminStats();
   }
@@ -3819,34 +3968,47 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
       return (k.getMonth() + 1) + '/' + k.getDate() + ' ' + z(k.getHours()) + ':' + z(k.getMinutes());
     } catch (e) { return String(v); }
   }
+  function dashDateTime(v) {
+    if (!v) return '';
+    try {
+      var d = new Date(v);
+      if (!isFinite(d.getTime())) return String(v);
+      var k = new Date(d.getTime() + (9 * 60 + d.getTimezoneOffset()) * 60000);
+      function z(n) { return (n < 10 ? '0' : '') + n; }
+      return k.getFullYear() + '-' + z(k.getMonth() + 1) + '-' + z(k.getDate()) + ' ' + z(k.getHours()) + ':' + z(k.getMinutes());
+    } catch (e) { return String(v); }
+  }
   function loadAdminStats() {
     var body = $('adBody');
     if (!body) return;
-    if (!SUPA || !SUPA.url || !SUPA.anon_key || typeof fetch !== 'function') {
+    if (isMiniEnv()) {
+      body.innerHTML = '<div class="empty"><b>📊 관리자 현황</b>' + dashEsc(MINI_DASH_MSG) + '</div>';
+      return;
+    }
+    if (!CFG.supabase || !CFG.supabase.url || !CFG.supabase.anon_key || typeof fetch !== 'function') {
       body.innerHTML = '<div class="empty"><b>관리자 현황을 불러올 수 없어요</b>지금은 서버 연결이 되지 않습니다. 잠시 후 다시 시도해 주세요.</div>';
+      return;
+    }
+    var cred = adminCredParams();
+    if (!cred) {
+      body.innerHTML = '<div class="empty"><b>관리자 인증이 필요해요</b>다시 로그인한 뒤 📊 관리자 현황을 눌러 주세요.</div>';
       return;
     }
     body.innerHTML = '<div class="dashload" role="status">📊 실시간 현황을 불러오는 중…</div>';
     function fail(msg) {
       body.innerHTML = '<div class="empty"><b>관리자 현황을 불러오지 못했어요</b>' + dashEsc(msg || '관리자 비밀번호가 맞지 않거나 연결이 끊겼어요.') + '</div>';
     }
-    try {
-      var pr = fetch(SUPA.url + '/rest/v1/rpc/get_parkmap_admin_stats', {
-        method: 'POST',
-        headers: { apikey: SUPA.anon_key, Authorization: 'Bearer ' + SUPA.anon_key, 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ p_pass: adminPass })
-      });
-      if (!pr || typeof pr.then !== 'function') { fail(); return; }
-      pr.then(function (r) {
-        if (!r || !r.ok) { fail('관리자 비밀번호가 맞지 않아요.'); return null; }
-        if (typeof r.json !== 'function') { fail(); return null; }
-        return r.json();
-      }).then(function (j) {
-        if (j == null) return;
-        if (j.error === 'unauthorized' || j.error) { fail('관리자 비밀번호가 맞지 않아요.'); return; }
-        renderDash(j);
-      }, function () { fail('네트워크 연결을 확인한 뒤 다시 시도해 주세요.'); });
-    } catch (e) { fail(); }
+    supaRpc('get_parkmap_admin_stats', cred).then(function (j) {
+      if (j == null) { fail('네트워크 연결을 확인한 뒤 다시 시도해 주세요.'); return; }
+      if (j.error === 'unauthorized' || j.error) {
+        if (adminTokenHash()) dropAdminToken();   // 만료된 토큰은 지워 다음 클릭 때 재로그인 유도
+        adminPass = '';
+        fail('관리자 인증이 만료되었거나 비밀번호가 맞지 않아요. 다시 로그인해 주세요.');
+        return;
+      }
+      renderDash(j);
+      loadAdminMembers();
+    });
   }
   function renderDash(d) {
     var body = $('adBody');
@@ -3890,7 +4052,235 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
       top.map(function (s, i) {
         return '<tr><td><b>' + (i + 1) + '위</b></td><td>' + dashEsc(s.ref_code) + '</td><td>' + dashEsc(s.name || '-') + (s.phone_last4 ? ' (끝자리 ' + dashEsc(s.phone_last4) + ')' : '') + '</td><td>' + (s.signups | 0) + '명</td><td>' + (s.shares | 0) + '회</td></tr>';
       }).join('') + '</tbody></table></div>' : '<div class="dashempty">아직 공유·추천 기록이 없습니다.</div>';
+    // 👥 가입 회원 목록 — 검색 + CSV 다운로드
+    html += '<h3 class="dashh">👥 가입 회원 목록 <span id="memCount"></span></h3>' +
+      '<div class="memtools">' +
+        '<input id="memSearch" type="search" autocomplete="off" placeholder="이름 · 연락처 · 지역 · 추천코드 검색" aria-label="가입 회원 검색">' +
+        '<button id="memCsv" class="btn sm" type="button">📥 회원 CSV 다운로드</button>' +
+        '<span class="memcsvmsg" id="memCsvMsg" role="status" aria-live="polite"></span>' +
+      '</div>' +
+      '<div id="adMembers"></div>';
     body.innerHTML = html;
+    var ms = $('memSearch'); if (ms) ms.addEventListener('input', function () { renderMembersTable(); });
+    var mc = $('memCsv'); if (mc) mc.addEventListener('click', downloadMembersCsv);
+    var adBox = $('adMembers'); if (adBox) adBox.innerHTML = '<div class="dashload">👥 회원 목록을 불러오는 중…</div>';
+  }
+  function memberRegion(m) {
+    var a = String((m && m.sido) || ''), b = String((m && m.sigungu) || '');
+    return (a && b) ? (a + ' ' + b) : (a || b || '');
+  }
+  function filteredMembers() {
+    var el = $('memSearch');
+    var q = el ? String(el.value || '').trim().toLowerCase() : '';
+    if (!q) return MEMBERS_CACHE;
+    var toks = q.split(/\s+/);
+    return MEMBERS_CACHE.filter(function (m) {
+      var hay = [m.name, m.phone, m.sido, m.sigungu, m.ref_code, m.referred_by, m.marketing_agreed ? '동의' : '미동의'].join(' ').toLowerCase();
+      return toks.every(function (t) { return hay.indexOf(t) >= 0; });
+    });
+  }
+  function renderMembersTable() {
+    var box = $('adMembers'); if (!box) return;
+    var list = filteredMembers();
+    var cnt = $('memCount');
+    if (cnt) cnt.textContent = (MEMBERS_CACHE.length && list.length !== MEMBERS_CACHE.length) ? ('검색 ' + list.length + '명 / 전체 ' + MEMBERS_CACHE.length + '명') : ((MEMBERS_LOADED ? MEMBERS_CACHE.length : 0) + '명');
+    if (!MEMBERS_LOADED) return;
+    if (!MEMBERS_CACHE.length) { box.innerHTML = '<div class="dashempty">아직 가입한 회원이 없습니다.</div>'; return; }
+    if (!list.length) { box.innerHTML = '<div class="dashempty">검색 결과가 없습니다.</div>'; return; }
+    box.innerHTML = '<div class="dtablewrap"><table class="dtable memtable"><thead><tr><th>이름</th><th>연락처</th><th>지역</th><th>추천코드</th><th>추천인</th><th>마케팅</th><th>가입일시</th></tr></thead><tbody>' +
+      list.map(function (m) {
+        return '<tr><td><b>' + dashEsc(m.name) + '</b></td><td>' + dashEsc(m.phone) + '</td><td>' + dashEsc(memberRegion(m)) + '</td><td>' + dashEsc(m.ref_code || '-') + '</td><td>' + dashEsc(m.referred_by || '-') + '</td><td>' + (m.marketing_agreed ? '동의' : '-') + '</td><td>' + dashEsc(dashDateTime(m.created_at)) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  function loadAdminMembers() {
+    var box = $('adMembers'); if (!box) return;
+    MEMBERS_LOADED = false;
+    var cred = adminCredParams();
+    if (isMiniEnv() || !cred) { box.innerHTML = '<div class="dashempty">' + dashEsc(MINI_DASH_MSG) + '</div>'; return; }
+    box.innerHTML = '<div class="dashload">👥 회원 목록을 불러오는 중…</div>';
+    supaRpc('get_parkmap_admin_members', cred).then(function (j) {
+      if (j == null || j.error) {
+        box.innerHTML = '<div class="dashempty">가입 회원 목록을 불러오지 못했어요.' + (j && j.error === 'unauthorized' ? ' 다시 로그인해 주세요.' : '') + '</div>';
+        return;
+      }
+      MEMBERS_CACHE = Array.isArray(j.members) ? j.members : [];
+      MEMBERS_LOADED = true;
+      renderMembersTable();
+    });
+  }
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function membersCsvText(list) {
+    var rows = [['이름', '연락처', '지역(시도)', '지역(시군구)', '마케팅 동의', '추천코드', '추천인', '가입일시']];
+    (list || []).forEach(function (m) {
+      rows.push([m.name || '', m.phone || '', m.sido || '', m.sigungu || '', m.marketing_agreed ? '동의' : '미동의', m.ref_code || '', m.referred_by || '', dashDateTime(m.created_at)]);
+    });
+    return '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+  }
+  function downloadMembersCsv() {
+    var list = filteredMembers();
+    var csv = membersCsvText(list);
+    var fname = 'parkmap_members_' + (new Date().toISOString().slice(0, 10).replace(/-/g, '')) + '.csv';
+    try {
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = fname; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 100);
+      var msg = $('memCsvMsg'); if (msg) msg.textContent = fname + ' (' + list.length + '명) 다운로드를 시작했어요';
+    } catch (e) {
+      var msg2 = $('memCsvMsg'); if (msg2) msg2.textContent = 'CSV 다운로드에 실패했어요';
+    }
+  }
+
+  // ---------- 👥 영업사원 계정 관리 (최고 관리자 전용 · 아화 영업관리 맵) ----------
+  function openAccountsModal() {
+    if (!isSuperAdmin()) return;
+    var m = $('accModal'); if (!m) return;
+    m.hidden = false;
+    if (document.body) document.body.style.overflow = 'hidden';
+    var e = $('accErr'); if (e) e.textContent = '';
+    var msg = $('accMsg'); if (msg) msg.textContent = '';
+    ['accUser', 'accPass', 'accName'].forEach(function (id) { var el = $(id); if (el) el.value = ''; });
+    loadAccounts();
+  }
+  function closeAccountsModal() {
+    var m = $('accModal'); if (!m || m.hidden) return;
+    m.hidden = true;
+    if (document.body && (!detailEl || detailEl.hidden) && !($('adminDash') && !$('adminDash').hidden) && !($('mAdminGate') && !$('mAdminGate').hidden)) document.body.style.overflow = '';
+  }
+  function renderAccounts() {
+    var box = $('accList'); if (!box) return;
+    var ac = $('accCount'); if (ac) ac.textContent = ACC_CACHE.length + '명';
+    if (!ACC_CACHE.length) { box.innerHTML = '<div class="dashempty">아직 만든 영업사원 계정이 없습니다.</div>'; return; }
+    box.innerHTML = '<div class="dtablewrap"><table class="dtable acctable"><thead><tr><th>아이디</th><th>이름 · 담당지역</th><th>상태</th><th>최근 로그인</th><th>관리</th></tr></thead><tbody>' +
+      ACC_CACHE.map(function (a) {
+        return '<tr data-id="' + dashEsc(a.id) + '"><td><b>' + dashEsc(a.username) + '</b></td><td>' + dashEsc(a.display_name || '-') + '</td><td>' +
+          (a.is_active ? '<span class="b-on">● 활성</span>' : '<span class="b-off">■ 중지</span>') + '</td><td>' + dashEsc(a.last_login_at ? dashDate(a.last_login_at) : '없음') + '</td>' +
+          '<td class="accbtns"><button class="btn sm" type="button" data-acc-toggle="' + dashEsc(a.id) + '" data-active="' + (a.is_active ? '1' : '0') + '">' + (a.is_active ? '중지' : '활성화') + '</button> ' +
+          '<button class="btn sm danger" type="button" data-acc-del="' + dashEsc(a.id) + '" data-name="' + dashEsc(a.display_name || a.username) + '">삭제</button></td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  function loadAccounts() {
+    var box = $('accList'); if (!box) return;
+    var ac = $('accCount'); if (ac) ac.textContent = '';
+    if (isMiniEnv()) { box.innerHTML = '<div class="dashempty">미니앱에서는 사원 계정을 관리할 수 없어요. parkmap.co.kr/sales.html 웹에서 이용해 주세요.</div>'; return; }
+    var th = adminTokenHash();
+    if (!th) { box.innerHTML = '<div class="dashempty">로그아웃 후 다시 로그인하면 사원 계정을 관리할 수 있어요.</div>'; return; }
+    box.innerHTML = '<div class="dashload">👥 사원 계정을 불러오는 중…</div>';
+    supaRpc('sales_list_accounts', { p_admin_hash: th }).then(function (j) {
+      if (j == null) { box.innerHTML = '<div class="dashempty">서버에 연결할 수 없어요. 네트워크를 확인한 뒤 다시 시도해 주세요.</div>'; return; }
+      if (!j.ok) { box.innerHTML = '<div class="dashempty">' + (j.error === 'unauthorized' ? '관리자 인증이 만료되었어요. 다시 로그인해 주세요.' : '사원 계정을 불러오지 못했어요.') + '</div>'; return; }
+      ACC_CACHE = Array.isArray(j.accounts) ? j.accounts : [];
+      renderAccounts();
+    });
+  }
+  function submitCreateAccount(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var err = $('accErr'), msg = $('accMsg');
+    if (err) err.textContent = ''; if (msg) msg.textContent = '';
+    var u = String(($('accUser') || {}).value || '').trim().toLowerCase();
+    var pw = String(($('accPass') || {}).value || '');
+    var dn = String(($('accName') || {}).value || '').trim();
+    if (!/^[a-z0-9_]{3,20}$/.test(u)) { if (err) err.textContent = '아이디는 영문 소문자·숫자·_ 로 3~20자로 입력해 주세요.'; return; }
+    if (u === SALES_USER) { if (err) err.textContent = '이미 사용 중인 아이디예요.'; return; }
+    if (pw.length < 4) { if (err) err.textContent = '비밀번호는 4자 이상으로 입력해 주세요.'; return; }
+    if (isMiniEnv()) { if (err) err.textContent = '미니앱에서는 계정을 만들 수 없어요. 웹에서 이용해 주세요.'; return; }
+    var th = adminTokenHash();
+    if (!th) { if (err) err.textContent = '로그아웃 후 다시 로그인하면 계정을 만들 수 있어요.'; return; }
+    var btn = $('accCreate'); if (btn) btn.disabled = true;
+    supaRpc('sales_create_account', { p_admin_hash: th, p_username: u, p_password_hash: sha256Hex(pw), p_display_name: dn || u }).then(function (j) {
+      if (btn) btn.disabled = false;
+      if (j == null) { if (err) err.textContent = '서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.'; return; }
+      if (!j.ok) {
+        if (err) err.textContent = (j.error === 'duplicate') ? '이미 사용 중인 아이디예요.' : (j.error === 'invalid_username' ? '아이디 형식이 올바르지 않아요.' : (j.error === 'invalid_password' ? '비밀번호 형식이 올바르지 않아요.' : '계정을 만들지 못했어요. 잠시 후 다시 시도해 주세요.'));
+        return;
+      }
+      ['accUser', 'accPass', 'accName'].forEach(function (id) { var el = $(id); if (el) el.value = ''; });
+      if (msg) msg.textContent = '✅ ' + u + ' 계정이 만들어졌어요';
+      loadAccounts();
+    });
+  }
+  function onAccountsListClick(e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-acc-toggle]') : null;
+    if (t) {
+      var th = adminTokenHash(); if (!th) return;
+      var id = t.getAttribute('data-acc-toggle'), on = t.getAttribute('data-active') !== '1';
+      var er = $('accErr'); if (er) er.textContent = '';
+      t.disabled = true;
+      supaRpc('sales_toggle_account', { p_admin_hash: th, p_id: id, p_active: on }).then(function (j) {
+        if (j && j.ok) loadAccounts();
+        else { t.disabled = false; if (er) er.textContent = '상태를 바꾸지 못했어요. 다시 시도해 주세요.'; }
+      });
+      return;
+    }
+    var d = e.target && e.target.closest ? e.target.closest('[data-acc-del]') : null;
+    if (d) {
+      var nm = d.getAttribute('data-name') || '';
+      try { if (typeof window.confirm === 'function' && !window.confirm(nm + ' 계정을 삭제할까요? 삭제하면 되돌릴 수 없어요.')) return; } catch (e2) {}
+      var dth = adminTokenHash(); if (!dth) return;
+      var er2 = $('accErr'); if (er2) er2.textContent = '';
+      d.disabled = true;
+      supaRpc('sales_delete_account', { p_admin_hash: dth, p_id: d.getAttribute('data-acc-del') }).then(function (j) {
+        if (j && j.ok) { var msg = $('accMsg'); if (msg) msg.textContent = '🗑️ ' + nm + ' 계정을 삭제했어요'; loadAccounts(); }
+        else { d.disabled = false; if (er2) er2.textContent = '삭제하지 못했어요. 다시 시도해 주세요.'; }
+      });
+    }
+  }
+
+  // ---------- 🔑 관리자 비밀번호 변경 (최고 관리자 · DB admin_pass_hash 갱신 · 세션 토큰은 그대로) ----------
+  function togglePwdForm() {
+    var f = $('pwdForm'); if (!f) return;
+    f.hidden = !f.hidden;
+    var b = $('pwdToggle'); if (b) b.setAttribute('aria-expanded', f.hidden ? 'false' : 'true');
+    if (!f.hidden) {
+      ['pwdOld', 'pwdNew', 'pwdNew2'].forEach(function (id) { var el = $(id); if (el) el.value = ''; });
+      var e = $('pwdErr'); if (e) e.textContent = '';
+      var m = $('pwdMsg'); if (m) m.textContent = '';
+      var o = $('pwdOld'); if (o) { try { o.focus(); } catch (er) {} }
+    }
+  }
+  function submitChangePassword(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var err = $('pwdErr'), msg = $('pwdMsg');
+    if (err) err.textContent = ''; if (msg) msg.textContent = '';
+    var sup = IS_MEMBER ? isMemberAdmin() : isSuperAdmin();
+    if (!sup) return;
+    var oldPw = String(($('pwdOld') || {}).value || '');
+    var nw = String(($('pwdNew') || {}).value || '');
+    var nw2 = String(($('pwdNew2') || {}).value || '');
+    if (!oldPw || !nw || !nw2) { if (err) err.textContent = '현재 비밀번호와 새 비밀번호를 모두 입력해 주세요.'; return; }
+    if (nw.length < 8) { if (err) err.textContent = '새 비밀번호는 8자 이상으로 입력해 주세요.'; return; }
+    if (nw !== nw2) { if (err) err.textContent = '새 비밀번호가 서로 달라요. 다시 확인해 주세요.'; return; }
+    if (nw === oldPw) { if (err) err.textContent = '지금 쓰는 비밀번호와 다른 새 비밀번호를 입력해 주세요.'; return; }
+    if (isMiniEnv()) { if (err) err.textContent = '미니앱에서는 비밀번호를 변경할 수 없어요. parkmap.co.kr/sales.html 웹에서 변경해 주세요.'; return; }
+    var oldHash = sha256Hex(oldPw), newHash = sha256Hex(nw);
+    var btn = $('pwdSubmit'); if (btn) btn.disabled = true;
+    supaRpc('sales_change_admin_password', { p_old_hash: oldHash, p_new_hash: newHash }).then(function (j) {
+      if (btn) btn.disabled = false;
+      if (j == null) { if (err) err.textContent = '서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.'; return; }
+      if (!j.ok) {
+        if (err) err.textContent = (j.error === 'unauthorized' || j.error === 'wrong_password') ? '현재 비밀번호가 맞지 않아요.' : (j.error === 'invalid_password' ? '새 비밀번호 형식이 올바르지 않아요.' : (j.error === 'same_password' ? '지금 쓰는 비밀번호와 다른 새 비밀번호를 입력해 주세요.' : '비밀번호를 변경하지 못했어요. 잠시 후 다시 시도해 주세요.'));
+        return;
+      }
+      // 성공: 메모리·저장된 인증 해시를 새 해시로 자동 갱신 (세션 토큰은 그대로 → 재로그인 없이 계속 동작)
+      SALES_HASH = newHash;
+      adminPass = nw;
+      if (IS_MEMBER) {
+        var m = memberAdminRec();
+        if (m) { m.h = newHash; writeAuthRec(LS_MADMIN, m); }
+      } else {
+        var a = salesAuthRec();
+        if (a) { a.h = newHash; writeAuthRec(LS_SALES, a); }
+      }
+      ['pwdOld', 'pwdNew', 'pwdNew2'].forEach(function (id) { var el = $(id); if (el) el.value = ''; });
+      if (msg) msg.textContent = '✅ 관리자 비밀번호가 변경되었어요. 다음 로그인부터 새 비밀번호를 사용해 주세요.';
+      if (typeof showToast === 'function') showToast('관리자 비밀번호를 변경했어요');
+    });
   }
 
   // ---------- 접속·활동 하트비트 (parkmap_visits · 5분 간격 · 무작위 방문자 ID · 전화번호는 로그인 회원만) ----------
@@ -3937,7 +4327,7 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
   var gErr = $('gErr');
   var gSido = $('gSido'), gSgg = $('gSgg');
   var LS_KEY = 'parkmap_member_v1';
-  var LS_ADMIN = 'parkmap_admin_v1';   // 대표님 전용 프리패스(?admin=1) 체험 상태
+  // (이전 버전의 프리패스 저장값 parkmap_admin_v1 은 더 이상 사용하지 않는다)
   var LS_REF = 'parkmap_ref_v1';           // 친구가 보낸 추천 링크(?ref=) 코드 — 가입 시 referred_by로 저장
   var LS_REF_SELF = 'parkmap_refcode_v1';  // 프리패스(대표님 체험)용 내 추천코드 저장
   var kakaoId = null;   // 카카오 로그인 연동 시 받은 회원 식별자 (현재는 null)
@@ -4105,21 +4495,10 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     }
   }
 
-  // 대표님 전용 프리패스: 주소에 ?admin=1 이 붙으면 가입 게이트를 열지 않고 즉시 통과한다.
-  // 한 번 통과하면 localStorage(LS_ADMIN)에 관리자 체험 상태를 저장해 재방문(홈 화면 앱 포함) 시 다시 묻지 않는다.
+  // 관리자 링크(?admin=1): 예전에는 프리패스였으나 이제는 전화번호 + 비밀번호 인증을 거쳐야 관리자 모드가 열린다.
+  // (이전 버전의 프리패스 저장값 parkmap_admin_v1 은 인정하지 않는다)
   function isAdminQuery() {
     try { return /(?:^|[?&])admin=1(?:&|#|$)/.test(location.search || ''); } catch (e) { return false; }
-  }
-  function isAdminPass() {
-    try {
-      if (isAdminQuery()) {
-        try { localStorage.setItem(LS_ADMIN, JSON.stringify({ admin: true, at: new Date().toISOString() })); } catch (e) {}
-        return true;
-      }
-      var raw = localStorage.getItem(LS_ADMIN);
-      if (raw) { var a = JSON.parse(raw); if (a && a.admin) return true; }
-    } catch (e) {}
-    return false;
   }
 
   function readMember() {
@@ -4127,7 +4506,6 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
       var raw = localStorage.getItem(LS_KEY);
       if (raw) { var m = JSON.parse(raw); if (m) return m; }
     } catch (e) {}
-    if (isAdminPass()) return { name: '대표님', phone: '', sido: '', sgg: '', sggName: '', mkt: false, admin: true, at: '' };
     if (isMemberAdmin()) return { name: '대표님', phone: '', sido: '', sgg: '', sggName: '', mkt: false, admin: true, at: '' };
     return null;
   }
@@ -4137,7 +4515,7 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     if (!memberChip) return;
     var m = readMember();
     if (m) {
-      memberChip.textContent = m.admin ? '대표님 프리패스' : ('회원 ' + (m.name || '') + '님');
+      memberChip.textContent = m.admin ? '대표님 (관리자)' : ('회원 ' + (m.name || '') + '님');
       memberChip.hidden = false;
     } else {
       memberChip.textContent = '';
@@ -4976,14 +5354,25 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
       var asb2 = $('adminStatsBtn'); if (asb2) asb2.addEventListener('click', adminStatsOpen);
       var dsh2 = $('adminDash'); if (dsh2) dsh2.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-dclose]')) closeDashModal(); });
       var drf2 = $('dashRefresh'); if (drf2) drf2.addEventListener('click', function () { loadAdminStats(); });
+      // 👥 사원 계정 관리 (최고 관리자 전용)
+      var accb = $('accountsBtn'); if (accb) accb.addEventListener('click', openAccountsModal);
+      var accf = $('accForm'); if (accf) accf.addEventListener('submit', submitCreateAccount);
+      var accm = $('accModal'); if (accm) accm.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-aclose]')) closeAccountsModal(); });
+      var accl = $('accList'); if (accl) accl.addEventListener('click', onAccountsListClick);
     }
+
+    // 🔑 관리자 비밀번호 변경 (관리자 현황 모달 — 회원용·영업용 공통)
+    var pwt = $('pwdToggle'); if (pwt) pwt.addEventListener('click', togglePwdForm);
+    var pwf = $('pwdForm'); if (pwf) pwf.addEventListener('submit', submitChangePassword);
 
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
       var ig = $('iosGuide');
       if (ig && !ig.hidden) { closeInstallGuide(); return; }
+      var acm = $('accModal'); if (acm && !acm.hidden) { closeAccountsModal(); return; }
       var adsh = $('adminDash'); if (adsh && !adsh.hidden) { closeDashModal(); return; }
       var mag = $('mAdminGate'); if (mag && !mag.hidden) { closeAdminAuth(); return; }
+      var sg = $('salesGate'); if (sg && !sg.hidden && isSalesAuthed()) { closeSalesGate(); return; }
       if (IS_MEMBER) { var sm = $('shareModal'); if (sm && !sm.hidden) { closeShare(); return; } }
       if (detailEl && !detailEl.hidden) { closeDetail(); return; }
       if (gateEl && !gateEl.hidden) { closeGate(); return; }
@@ -5114,7 +5503,7 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
       renderTours();
       if (readMember()) currentRefCode();   // 기존 회원도 추천코드 자동 부여·저장
     } else {
-      // 영업지도: 저장된 로그인 토큰이 있으면 바로 데이터 복호화, 없으면 로그인 게이트
+      // 아화 영업관리 맵: 저장된 로그인 토큰이 있으면 바로 데이터 복호화, 없으면 로그인 게이트
       if (isSalesAuthed()) unlockSalesData();
       updateSalesChrome();
     }
@@ -5122,17 +5511,21 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     applyVB(true);
     if (IS_MEMBER) {
       updateAdminChrome();
-      if (!readMember()) openGate('intro');
-      else {
+      var wantAdmin = isAdminQuery();   // ?admin=1 관리자 링크
+      if (wantAdmin && !isMemberAdmin()) openAdminAuth('admin');
+      if (!readMember()) {
+        if (!wantAdmin) openGate('intro');
+      } else {
         // 초기 날씨(회원 거주 시군구 또는 서울) · 접속 하트비트
         var mm = readMember();
-        if (mm && !CFG.isMini) {
+        if (mm && !CFG.isMini && mm.sgg) {
           var wc = mm.sgg ? regionLatLng(mm.sgg) : null;
           if (wc && REG[mm.sgg]) wxRequest(wc.lat, wc.lng, regionTitle(mm.sgg));
           else { var wc2 = regionLatLng('11000'); if (wc2) wxRequest(wc2.lat, wc2.lng, '서울'); }
         }
         startVisitPing();
       }
+      if (wantAdmin && isMemberAdmin()) { openDashModal(); loadAdminStats(); }
     } else {
       if (!isSalesAuthed()) openSalesGate();
     }

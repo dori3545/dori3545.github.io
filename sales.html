@@ -820,6 +820,8 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
   .vbar{padding:0 4px 6px 50px}
   .radbar{padding:0 12px 6px}
 }
+/* 미니앱 등 클립보드 API 가 막힌 화면: 복사 실패 시 길게 눌러 직접 선택·복사할 수 있게 허용 */
+#detail .smsmsg, #detail .copymsg, #detail .addrwrap, #detail .tipmsg, #detail .vmsg, #detail .visitstate, #detail .fdetail{-webkit-user-select:text; user-select:text}
 
 </style>
 </head>
@@ -1806,7 +1808,7 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
     text = String(text == null ? '' : text).trim();
     if (!text) { showToast('복사할 주소가 없어요'); if (msgEl) msgEl.textContent = '복사할 주소가 없어요'; return; }
     copyShareLink(text).then(function (okc) {
-      var t = okc ? '주소가 복사됐어요' : '주소를 자동으로 복사하지 못했어요';
+      var t = okc ? '주소가 복사됐어요' : '주소를 자동으로 복사하지 못했어요. 길게 눌러 직접 복사해 주세요.';
       showToast(t);
       if (msgEl) msgEl.textContent = t;
     });
@@ -3669,7 +3671,7 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
   // 검색·신청 입력칸(input/textarea/select)과 전화·주소 링크 탭은 정상 동작한다.
   function setupDataProtect() {
     function isField(t) {
-      return !!(t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]'));
+      return !!(t && t.closest && t.closest('input, textarea, select, [contenteditable="true"], .smsmsg, .copymsg, .addrwrap, .tipmsg, .vmsg, .visitstate, .fdetail'));
     }
     document.addEventListener('contextmenu', function (e) {
       if (isField(e.target)) return;

@@ -2515,10 +2515,33 @@ window.PG_PARKINFO={};
   var gErr = $('gErr');
   var gSido = $('gSido'), gSgg = $('gSgg');
   var LS_KEY = 'parkmap_member_v1';
+  var LS_ADMIN = 'parkmap_admin_v1';   // 대표님 전용 프리패스(?admin=1) 체험 상태
   var kakaoId = null;   // 카카오 로그인 연동 시 받은 회원 식별자 (현재는 null)
 
+  // 대표님 전용 프리패스: 주소에 ?admin=1 이 붙으면 가입 게이트를 열지 않고 즉시 통과한다.
+  // 한 번 통과하면 localStorage(LS_ADMIN)에 관리자 체험 상태를 저장해 재방문(홈 화면 앱 포함) 시 다시 묻지 않는다.
+  function isAdminQuery() {
+    try { return /(?:^|[?&])admin=1(?:&|#|$)/.test(location.search || ''); } catch (e) { return false; }
+  }
+  function isAdminPass() {
+    try {
+      if (isAdminQuery()) {
+        try { localStorage.setItem(LS_ADMIN, JSON.stringify({ admin: true, at: new Date().toISOString() })); } catch (e) {}
+        return true;
+      }
+      var raw = localStorage.getItem(LS_ADMIN);
+      if (raw) { var a = JSON.parse(raw); if (a && a.admin) return true; }
+    } catch (e) {}
+    return false;
+  }
+
   function readMember() {
-    try { var raw = localStorage.getItem(LS_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) { var m = JSON.parse(raw); if (m) return m; }
+    } catch (e) {}
+    if (isAdminPass()) return { name: '대표님', phone: '', sido: '', sgg: '', sggName: '', mkt: false, admin: true, at: '' };
+    return null;
   }
 
   // 필수 로그인 게이트: 회원 인증(localStorage 저장) 전에는 파크맵을 이용할 수 없다.
@@ -2526,7 +2549,7 @@ window.PG_PARKINFO={};
     if (!memberChip) return;
     var m = readMember();
     if (m) {
-      memberChip.textContent = '회원 ' + (m.name || '') + '님';
+      memberChip.textContent = m.admin ? '대표님 프리패스' : ('회원 ' + (m.name || '') + '님');
       memberChip.hidden = false;
     } else {
       memberChip.textContent = '';

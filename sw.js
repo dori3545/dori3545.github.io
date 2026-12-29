@@ -1,6 +1,6 @@
 /* 파크맵 (PARKMAP) Service Worker — 정적 자원 캐싱 (네트워크 우선 / 캐시 폴백) */
-const CACHE = 'parkmap-v1';
-const ASSETS = ['./', './index.html', './logo.png', './icon-192.png', './icon-512.png', './ahwa-logo.png', './parami.png', './manifest.webmanifest'];
+const CACHE = 'parkmap-v2';
+const ASSETS = ['./', './index.html', './logo.png', './icon-192.png', './icon-512.png', './ahwa-logo.png', './kpga-logo.png', './parkya-logo.png', './parami.png', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

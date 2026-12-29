@@ -37,6 +37,7 @@
 <meta name="twitter:image" content="https://dori3545.github.io/og-image.png">
 <meta name="twitter:image:alt" content="파크맵 (PARKMAP) — 전국 파크골프장 · 스크린 파크골프장 지도">
 <!-- SEO-VERIFY-START: 네이버·구글·빙 소유확인 메타태그 (set_url.py가 자동 생성) -->
+<meta name="google-site-verification" content="Cepwmi1FQQVkPJQ1mtTPeRUjjWLEBszbK9nfmz1-Utw">
 <!-- SEO-VERIFY-END -->
 <script type="application/ld+json">
 {
@@ -449,6 +450,21 @@ a.adbar:active{transform:scale(.985)}
 .adbar .telbtn{flex:0 0 auto; background:var(--fill); border-radius:12px; padding:6px 10px; font-size:11.5px; font-weight:800; line-height:1.25; text-align:center; white-space:nowrap; color:var(--text)}
 .adtxt strong{color:var(--text); font-weight:800; margin-right:4px}
 .adcta{flex:0 0 auto; font-size:12.5px; font-weight:700; color:var(--text); white-space:nowrap}
+/* ---------- slim partner bar (스폰서 배너 바로 아래 · 높이 34~38px) ---------- */
+.pbar{display:flex; align-items:center; gap:6px; height:36px; margin:-4px 0 10px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+.pbar::-webkit-scrollbar{display:none}
+.pchip{flex:1 0 auto; display:flex; align-items:center; gap:5px; height:36px; min-width:0; padding:0 9px 0 7px; border-radius:12px; background:var(--card); box-shadow:inset 0 0 0 1px var(--spon-line); color:var(--text); font-size:12px; font-weight:800; letter-spacing:-.01em; white-space:nowrap; transition:transform .12s ease-out}
+.pchip:active{transform:scale(.98)}
+.pchip .plogo{flex:0 0 auto; display:block; width:20px; height:20px; object-fit:contain}
+.pchip .plogo.kpga{background:#fff; border-radius:50%; padding:1px; box-shadow:inset 0 0 0 1px rgb(0 0 0 / .08)}
+.pchip .ptxt{min-width:0; overflow:hidden; text-overflow:ellipsis}
+.pchip .pgo{flex:0 0 auto; font-size:13px; font-weight:800; color:var(--quiet); line-height:1}
+@media (max-width:520px){
+  .pbar{gap:5px; height:34px}
+  .pchip{height:34px; padding:0 8px 0 6px; gap:4px; font-size:11.5px}
+  .pchip .plogo{width:18px; height:18px}
+  .pchip .pgo{display:none}
+}
 
 .searchrow{position:relative; display:flex; gap:8px; margin-bottom:8px}
 .searchrow .field{flex:1; min-width:0; display:flex; align-items:center; background:var(--card); border-radius:14px; padding:0 4px 0 14px}
@@ -713,6 +729,21 @@ a.adbar:active{transform:scale(.985)}
 .sample .stx b{display:block; font-size:14px; font-weight:800}
 .sample .stx span{display:block; font-size:12px; color:var(--quiet); margin-top:1px}
 .sample .sgo{font-size:12px; font-weight:700; white-space:nowrap}
+.partners{margin-top:10px}
+.partners-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 2px 2px}
+.partners-head h3{font-size:16px; font-weight:800}
+.partners-head span{font-size:12px; color:var(--quiet)}
+.pcards{display:grid; gap:8px; margin-top:8px}
+@media (min-width:900px){ .pcards{grid-template-columns:repeat(3,1fr)} }
+.pcard{display:flex; align-items:center; gap:10px; min-height:64px; padding:10px 12px; border-radius:16px; background:var(--card); box-shadow:inset 0 0 0 1.5px var(--spon-line); transition:transform .12s ease-out}
+.pcard:active{transform:scale(.985)}
+.pcard .pclogo{flex:0 0 auto; display:block; width:44px; height:44px; object-fit:contain; border-radius:12px; background:#fff; padding:4px; box-shadow:inset 0 0 0 1px rgb(0 0 0 / .06)}
+.pcard .pclogo.wide{width:88px}
+.pcard .pcbody{flex:1 1 auto; min-width:0}
+.pcard .pcbody b{display:block; font-size:14px; font-weight:800; line-height:1.3}
+.pcard .pcbody span{display:block; font-size:12px; color:var(--quiet); margin-top:2px; line-height:1.4}
+.pcard .pcgo{flex:0 0 auto; font-size:15px; font-weight:800; color:var(--quiet); line-height:1}
+@media (max-width:520px){ .pcard{gap:8px; padding:10px} .pcard .pclogo{width:40px; height:40px; padding:3px} .pcard .pclogo.wide{width:76px} }
 .adlist{margin-top:10px; display:grid; gap:10px}
 @media (min-width:900px){ .adlist{grid-template-columns:1fr 1fr} }
 
@@ -875,6 +906,18 @@ a.adbar:active{transform:scale(.985)}
           </a>
           <a class="telbtn" href="tel:01073438088">광고 문의<br>010-7343-8088</a>
         </div>
+        <div class="pbar" aria-label="공식 파트너 스폰서">
+          <a class="pchip" data-partner="kpga" href="https://www.kpga7330.com/" target="_blank" rel="noopener noreferrer">
+            <img class="plogo kpga" src="kpga-logo.png" alt="대한파크골프협회" width="20" height="20">
+            <span class="ptxt">대한파크골프협회</span>
+            <span class="pgo" aria-hidden="true">›</span>
+          </a>
+          <a class="pchip" data-partner="parkya" href="https://www.parkya.co.kr/" target="_blank" rel="noopener noreferrer">
+            <img class="plogo" src="parkya-logo.png" alt="파크야" width="20" height="20">
+            <span class="ptxt">파크스크린 창업은 파크야</span>
+            <span class="pgo" aria-hidden="true">›</span>
+          </a>
+        </div>
         <div class="toprow" id="topRow"><button id="topBtn" class="topbtn" type="button" aria-pressed="false">🔥 전국 인기 구장 TOP</button></div>
         <div class="searchrow">
           <div class="field">
@@ -951,9 +994,32 @@ a.adbar:active{transform:scale(.985)}
   <section id="tab-ads" class="tabpane" hidden>
     <div class="wrap ads-head">
       <h2>광고·제휴</h2>
-      <p>파크맵(PARKMAP)은 전국 야외·스크린 파크골프장 지도와 대회 일정을 제공하는 서비스입니다. 지자체와 파크골프 관련 업체(맛집 · 스크린 · 용품점)의 광고·제휴를 받습니다. 아래 배너는 모두 샘플 슬롯입니다.</p>
+      <p>파크맵(PARKMAP)은 전국 야외·스크린 파크골프장 지도와 대회 일정을 제공하는 서비스입니다. 지자체와 파크골프 관련 업체(맛집 · 스크린 · 용품점)의 광고·제휴를 받습니다. 아래 공식 파트너 3곳 외의 배너는 모두 샘플 슬롯입니다.</p>
     </div>
     <div class="wrap">
+      <section class="partners" aria-labelledby="partnersTitle">
+        <div class="partners-head">
+          <h3 id="partnersTitle">공식 파트너 · 스폰서</h3>
+          <span>파크맵과 함께하는 공식 파트너 3곳</span>
+        </div>
+        <div class="pcards">
+          <a class="pcard" href="https://ahwagolfshop.com/product/list.html?cate_no=91" target="_blank" rel="noopener noreferrer">
+            <img class="pclogo wide" src="ahwa-logo.png" alt="아화골프" width="88" height="44">
+            <span class="pcbody"><b>아화골프</b><span>파크골프채 · 용품 공식몰 · ahwagolfshop.com</span></span>
+            <span class="pcgo" aria-hidden="true">›</span>
+          </a>
+          <a class="pcard" href="https://www.kpga7330.com/" target="_blank" rel="noopener noreferrer">
+            <img class="pclogo" src="kpga-logo.png" alt="대한파크골프협회" width="44" height="44">
+            <span class="pcbody"><b>대한파크골프협회</b><span>KPGA 공식 홈페이지 · 대회일정·공인구장 · kpga7330.com</span></span>
+            <span class="pcgo" aria-hidden="true">›</span>
+          </a>
+          <a class="pcard" href="https://www.parkya.co.kr/" target="_blank" rel="noopener noreferrer">
+            <img class="pclogo" src="parkya-logo.png" alt="파크야 스크린골프" width="44" height="44">
+            <span class="pcbody"><b>파크스크린 창업은 파크야</b><span>파크야 스크린골프 공식 홈페이지 · parkya.co.kr</span></span>
+            <span class="pcgo" aria-hidden="true">›</span>
+          </a>
+        </div>
+      </section>
       <div class="adgrid">
         <div class="adslot">
           <div class="num">01 · 메인 상단</div>
@@ -990,7 +1056,7 @@ a.adbar:active{transform:scale(.985)}
       </div>
       <div class="adslot" style="margin-top:10px">
         <h3>운영 안내</h3>
-        <p>모든 배너는 <b style="font-weight:700">샘플 슬롯</b>입니다. 광고주가 정해지면 이 자리의 배너 이미지·문구·링크만 교체해 바로 운영합니다. 허위·과장 광고와 파크골프와 무관한 광고는 받지 않습니다.</p>
+        <p><b style="font-weight:700">공식 파트너 3곳</b>(아화골프 · 대한파크골프협회 · 파크야)을 제외한 모든 배너는 <b style="font-weight:700">샘플 슬롯</b>입니다. 광고주가 정해지면 이 자리의 배너 이미지·문구·링크만 교체해 바로 운영합니다. 허위·과장 광고와 파크골프와 무관한 광고는 받지 않습니다.</p>
       </div>
     </div>
   </section>

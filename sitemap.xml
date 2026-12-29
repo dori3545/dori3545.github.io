@@ -2,12 +2,12 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://dori3545.github.io/</loc>
+    <loc>https://parkmap.co.kr/</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://dori3545.github.io/og-image.png</image:loc>
+      <image:loc>https://parkmap.co.kr/og-image.png</image:loc>
       <image:title>파크맵 (PARKMAP) — 전국 파크골프장 · 스크린 파크골프장 지도</image:title>
     </image:image>
   </url>

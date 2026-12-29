@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
 <title>아화 영업관리 맵 — 전국 스크린·판매점 1,249곳</title>
+
 <meta name="theme-color" content="#017D7E">
 <link rel="icon" type="image/png" sizes="192x192" href="sales-icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="sales-icon-180.png">
@@ -869,6 +870,72 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
 .pwdbox > .btn{width:100%; justify-content:center}
 .pwdform{background:var(--fill); border-radius:14px; padding:4px 12px 12px; margin-top:8px}
 
+/* ---------- 🏢 사업자(사장님) 가입 · 내 업체 등록 · 파트너 배너 ---------- */
+.pillbtn.bizbtn{background:#FEF3C7; color:#92400E}
+.gbizsep{display:flex; align-items:center; gap:10px; margin:14px 2px 8px; color:var(--quiet); font-size:12px; font-weight:700}
+.gbizsep::before, .gbizsep::after{content:""; flex:1 1 auto; height:1px; background:var(--fill)}
+.gbizbtn{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:100%; min-height:52px; border-radius:14px; background:var(--fill); box-shadow:inset 0 0 0 1.5px var(--spon-line); font-size:15px; font-weight:800; color:var(--text); transition:transform .12s ease-out}
+.gbizbtn:active{transform:scale(.98)}
+.gbizbtn small{font-size:11.5px; font-weight:600; color:var(--quiet)}
+.ptgrid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px}
+.ptcard{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:52px; padding:8px 10px; border-radius:14px; text-align:left; background:linear-gradient(135deg,#ECFDF5 0%,#F0FDF4 55%,#FEFCE8 100%); box-shadow:inset 0 0 0 1.5px #A7F3D0; transition:transform .12s ease-out}
+.ptcard.pt-merch{background:linear-gradient(135deg,#EFF6FF 0%,#F5F3FF 60%,#FDF2F8 100%); box-shadow:inset 0 0 0 1.5px #BFDBFE}
+.ptcard:active{transform:scale(.985)}
+.ptbody{display:flex; flex-direction:column; min-width:0; flex:1 1 auto}
+.ptbody b{display:block; font-size:12.5px; font-weight:800; color:var(--text); line-height:1.3}
+.ptbody span{display:block; font-size:11px; color:var(--quiet); line-height:1.35; margin-top:2px}
+.ptgo{flex:0 0 auto; font-size:11.5px; font-weight:800; color:var(--spon-bg); white-space:nowrap}
+@media (max-width:520px){ .ptgrid{grid-template-columns:1fr} }
+@media (max-width:430px){ #bizMenuBtn{font-size:11.5px; padding:0 10px} }
+.fld textarea{display:block; width:100%; border:0; border-radius:12px; background:var(--fill); padding:10px 12px; font-size:15px; line-height:1.5; outline:none; resize:vertical; min-height:96px; font-family:inherit}
+.fld textarea:focus{box-shadow:0 0 0 2px var(--key)}
+.fld input[type=email]{width:100%; height:50px; border:0; border-radius:12px; background:var(--fill); padding:0 12px; font-size:16px; outline:none}
+.fld input[type=email]:focus{box-shadow:0 0 0 2px var(--key)}
+.fld input[type=file]{display:block; width:100%; font-size:13px; padding:10px 12px; border-radius:12px; background:var(--fill); box-shadow:inset 0 0 0 1.5px var(--spon-line)}
+.fld input:disabled, .fld textarea:disabled, .fld input[type=file]:disabled{opacity:.45}
+.bizpanel{padding-bottom:20px}
+.bizwho{margin:0 2px 8px; padding:10px 12px; border-radius:12px; background:var(--fill); font-size:13.5px; line-height:1.5}
+.bizwho b{font-size:15px; font-weight:800}
+.bizwho .bizcat{display:inline-block; margin-left:6px; font-size:11.5px; font-weight:700; color:var(--quiet)}
+.bizwho .bizno{display:block; font-size:12px; color:var(--quiet); margin-top:2px}
+.bizwho .bizproxybadge{display:inline-block; margin-top:4px; padding:2px 8px; border-radius:999px; background:#FEF3C7; color:#92400E; font-size:11px; font-weight:800}
+.bizwho .bizadbadge{display:inline-block; margin-top:4px; margin-left:4px; padding:2px 8px; border-radius:999px; background:#DBEAFE; color:#1E40AF; font-size:11px; font-weight:800}
+.bpsection{margin-top:10px; padding:12px; border-radius:16px; background:var(--card); box-shadow:inset 0 0 0 1.5px var(--spon-line)}
+.bpsection > h3{font-size:14.5px; font-weight:800; letter-spacing:-.01em; margin-bottom:2px}
+.biznote{font-size:12px; color:var(--quiet); line-height:1.55; margin:6px 0 8px}
+.bizplans .afopt{min-height:56px}
+.bizpay{margin-top:8px; padding:10px 12px; border-radius:12px; background:#F0FDF4; box-shadow:inset 0 0 0 1.5px #A7F3D0; font-size:12.5px; line-height:1.55}
+.bizpay > b{display:block; font-size:13px; font-weight:800; color:#166534; margin-bottom:3px}
+.bizpay p{margin:2px 0}
+.bizpay .bizfuture{color:#1E40AF; font-weight:700; margin-top:4px}
+.bpphotos{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center}
+.bpph{position:relative; display:block; width:76px; height:76px; border-radius:12px; overflow:hidden; background:var(--fill); box-shadow:inset 0 0 0 1px var(--spon-line)}
+.bpph img{display:block; width:100%; height:100%; object-fit:cover}
+.bpph-x{position:absolute; top:2px; right:2px; width:22px; height:22px; border-radius:999px; background:rgb(0 0 0 / .62); color:#fff; font-size:14px; line-height:1; display:grid; place-items:center}
+.bpph-empty{font-size:12px; color:var(--quiet)}
+.bpph-count{font-size:11.5px; color:var(--quiet); font-weight:700}
+.bizproxybox{margin-top:8px; padding:8px 12px 4px; border-radius:12px; background:#FFFBEB; box-shadow:inset 0 0 0 1.5px #FDE68A}
+.bizproxyq{font-size:13px; font-weight:800; color:#92400E; margin-top:2px}
+.bpmsg{font-size:13px; font-weight:700; line-height:1.5; margin:8px 2px 0; min-height:0}
+.bpmsg:empty{display:none}
+.bpmsg.ok{color:#166534}
+.bizbadge{display:inline-block; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:800; white-space:nowrap}
+.bizbadge.proxy{background:#FEF3C7; color:#92400E}
+.bizbadge.done{background:#DCFCE7; color:#166534}
+.bizbadge.wait{background:var(--tag-quiet-bg); color:var(--quiet)}
+.biztable{min-width:980px}
+.bizpromo{font-size:11.5px; color:var(--quiet); margin-top:3px; line-height:1.4; max-width:220px}
+.biznos{font-size:11.5px; color:var(--quiet)}
+.bizthumbs{display:flex; gap:4px}
+.bizthumbbtn{display:block; width:42px; height:42px; border-radius:8px; overflow:hidden; background:var(--card); box-shadow:inset 0 0 0 1px var(--spon-line)}
+.bizthumb{display:block; width:100%; height:100%; object-fit:cover}
+/* 전국 현황 — 전국 17개 시·도별 구장 현황 목록 */
+.sec-label .sechint{display:block; font-size:11px; font-weight:600; color:var(--faint); margin-top:2px}
+.srow .sgo{flex:0 0 auto; font-size:16px; font-weight:700; color:var(--faint); margin-left:2px}
+.srow.sido-row:active{background:var(--fill)}
+/* 업체 사진 크게 보기 — 관리자 현황 모달(같은 z-index) 위에 뜨도록 */
+#photoView{z-index:85}
+
 </style>
 </head>
 <body>
@@ -1078,6 +1145,7 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
   var LS_SALES_VISITS = 'pg_sales_visits_v1';  // 영업: 방문 체크·메모
   var LS_VISITOR = 'pg_visitor_id_v1';    // 방문자 식별자 (무작위 · 개인정보 아님)
   var LS_WX_CACHE = 'pg_wx_v1';           // 날씨 캐시 (30분)
+  var LS_BIZ = 'pg_biz_v1';               // 사장님(사업자) 가입 + 내 업체 등록·광고 신청 (이 기기 저장)
   var SALES_LOCKED = !IS_MEMBER;
 
   // ---------- helpers ----------
@@ -2276,6 +2344,9 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
     if (box2) box2.scrollTop = st;
   }
 
+  // 전국 현황 시·도 표시 순서 — 서울·경기·인천·강원·충북·충남·대전·세종·전북·전남·광주·경북·대구·경남·부산·울산·제주
+  var SIDO_ORDER = ['11', '31', '23', '32', '33', '34', '25', '29', '35', '36', '24', '37', '22', '38', '21', '26', '39'];
+
   function overviewHTML() {
     var list = FILTERED;
     var cntS = 0, cntP = 0, cntCert = 0, cnt010 = 0, cntFlag = 0, cntO = 0, cntScr = 0;
@@ -2288,12 +2359,12 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
     });
     var tags;
     if (IS_MEMBER) {
-      if (S.type === 'o') tags = '<span class="tag o">야외 ' + cntO + '</span><span class="tag cert">협회 공인 ' + cntCert + '</span>';
+      if (S.type === 'o') tags = '<span class="tag o">파크골프장 ' + cntO + '</span><span class="tag cert">협회 공인 ' + cntCert + '</span>';
       else tags = '<span class="tag s">스크린 ' + cntScr + '</span>' + (S.brandF !== 'all' ? '<span class="tag q">' + esc(S.brandF) + '</span>' : '');
     } else {
       tags = '<span class="tag s">스크린 ' + cntS + '</span><span class="tag p">판매점 ' + cntP + '</span><span class="tag q">010 번호 ' + cnt010 + '</span>';
     }
-    // top regions
+    // top regions (영업지도)
     var arr = [];
     byCodeF.forEach(function (items, code) { arr.push({ c: code, n: items.length }); });
     arr.sort(function (a, b) { return b.n - a.n || a.c.localeCompare(b.c); });
@@ -2301,13 +2372,26 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
     var topHTML = top.map(function (t) {
       return '<button class="srow" data-act="region" data-code="' + t.c + '"><span class="sw h' + heatLevel(t.n) + '"></span><span class="sn">' + esc(regionTitle(t.c)) + '</span><span class="sc">' + t.n + '곳</span></button>';
     }).join('');
+    // 회원용 전국 현황 — 전국 17개 시·도 전체 목록 (각 행 클릭 → 해당 시·도 지도로 바로 진입)
+    var secBlock;
+    if (IS_MEMBER) {
+      var pcount = {};
+      byCodeF.forEach(function (items, code) { var pv = provOf(code); pcount[pv] = (pcount[pv] || 0) + items.length; });
+      var sidoRows = SIDO_ORDER.map(function (pc) {
+        var s = SIDO[pc]; if (!s) return '';
+        var n = pcount[pc] || 0;
+        return '<button class="srow sido-row' + (n ? '' : ' zero') + '" data-act="prov" data-code="' + pc + '"><span class="sw h' + heatLevel(n) + '"></span><span class="sn">' + esc(s.s) + '</span><span class="sc">' + n + '곳</span><span class="sgo" aria-hidden="true">›</span></button>';
+      }).join('');
+      secBlock = '<div class="sec-label">전국 시·도별 ' + (S.type === 's' ? '매장' : '구장') + ' 현황 <span class="sechint">17개 시·도 · 누르면 바로 지역 지도로</span></div>' + sidoRows;
+    } else {
+      secBlock = '<div class="sec-label">매장이 많은 지역 TOP 8</div>' + (topHTML || '<div class="empty">조건에 맞는 지역이 없습니다.</div>');
+    }
     return '<div class="phead"><div class="tt"><div class="ptitle">' + (IS_MEMBER ? '전국 현황' : '영업 현황') + '</div>' +
       '<div class="psub">표시 중 ' + (LOCKED ? LOCK_TOTAL : list.length) + '곳 · 시·도 칩이나 지도를 눌러 지역별로 보세요</div></div>' +
       '<button class="iconbtn pclose" data-act="closePanel" aria-label="닫기">×</button></div>' +
       '<div class="pbody">' +
       '<div class="sumrow">' + tags + '</div>' +
-      '<div class="sec-label">' + (IS_MEMBER ? '구장이 많은 지역 TOP 8' : '매장이 많은 지역 TOP 8') + '</div>' +
-      (topHTML || '<div class="empty">조건에 맞는 지역이 없습니다.</div>') +
+      secBlock +
       adCardHTML(null) +
       '</div>';
   }
@@ -2851,7 +2935,7 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
   var MEMBERS_LOADED = false;
   var ACC_CACHE = [];          // 사원 계정 목록
   var HEX64_RE = /^[0-9a-f]{64}$/;
-  var MINI_DASH_MSG = '미니앱에서는 보안상 외부 DB 조회가 차단됩니다. parkmap.co.kr/sales.html 웹에서 확인해 주세요';
+  var MINI_DASH_MSG = '관리자 현황은 parkmap.co.kr/sales.html 웹에서 확인해 주세요.';
 
   function readAuthRec(key) { try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
   function writeAuthRec(key, obj) { try { localStorage.setItem(key, JSON.stringify(obj)); return true; } catch (e) { return false; } }
@@ -3030,6 +3114,7 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
     if (b) b.hidden = !isMemberAdmin();
     var lo = $('salesLogout');
     if (lo) lo.hidden = true;
+    updateBizChrome();
   }
   // ---------- 회원 메뉴 · 로그아웃 (일반 회원 모드 확인 / 첫 가입 화면) ----------
   function hasStoredMember() {
@@ -3049,15 +3134,18 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
     if (!m) return;
     var who = $('mmWho');
     if (who) {
-      if (isMemberAdmin()) who.innerHTML = m.admin
-        ? '지금은 <b>대표님 (관리자)</b>로 로그인되어 있어요. 이 기기에는 회원 가입 정보가 없어요.'
-        : ('지금은 <b>회원 ' + esc(m.name || '') + '님</b>으로 로그인되어 있고, 관리자 인증도 되어 있어요.');
-      else who.innerHTML = '지금 <b>회원 ' + esc(m.name || '') + '님</b>으로 로그인되어 있어요.';
+      var bzMe = readBiz(), disp;
+      if (hasStoredMember()) disp = (m.name || '회원') + '님';
+      else if (bzMe) disp = (bzMe.biz_name || '사업자') + ' 사장님';
+      else disp = '대표님';
+      who.innerHTML = '<b>' + esc(disp) + '</b>, 반갑습니다!';
     }
     var adminOut = $('mmAdminOut');
     if (adminOut) adminOut.hidden = !isMemberAdmin();
     var edit = $('mmEdit');
     if (edit) edit.hidden = !hasStoredMember();
+    var mmBiz = $('mmBiz');
+    if (mmBiz) mmBiz.hidden = !hasBizRec();
     mm.hidden = false;
     if (document.body) document.body.style.overflow = 'hidden';
   }
@@ -3110,7 +3198,9 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
       localStorage.removeItem(LS_KEY);
       localStorage.removeItem(LS_MADMIN);
       localStorage.removeItem(LS_REF_SELF);
+      localStorage.removeItem(LS_BIZ);
     } catch (e) {}
+    var bzp0 = $('bizPanel'); if (bzp0) bzp0.hidden = true;
     adminPass = ''; pendingDash = false;
     ACC_CACHE = []; MEMBERS_CACHE = []; MEMBERS_LOADED = false;
     closeDashModal();
@@ -3270,6 +3360,7 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
       }
       renderDash(j);
       loadAdminMembers();
+      loadAdminBusinesses();
     });
   }
   function renderDash(d) {
@@ -3321,11 +3412,22 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
         '<button id="memCsv" class="btn sm" type="button">📥 회원 CSV 다운로드</button>' +
         '<span class="memcsvmsg" id="memCsvMsg" role="status" aria-live="polite"></span>' +
       '</div>' +
-      '<div id="adMembers"></div>';
+      '<div id="adMembers"></div>' +
+      // 🏢 사업자 회원·업체 등록 내역 (업종·사업자번호·대행요청 배지·광고 신청 상품·사진 미리보기·CSV)
+      '<h3 class="dashh">🏢 사업자 회원·업체 등록 내역 <span id="bizCount"></span></h3>' +
+      '<div class="memtools">' +
+        '<input id="bizSearch" type="search" autocomplete="off" placeholder="상호 · 업종 · 사업자번호 · 연락처 검색" aria-label="사업자 회원 검색">' +
+        '<button id="bizCsv" class="btn sm" type="button">📥 사업자 CSV 다운로드</button>' +
+        '<span class="memcsvmsg" id="bizCsvMsg" role="status" aria-live="polite"></span>' +
+      '</div>' +
+      '<div id="adBusinesses"></div>';
     body.innerHTML = html;
     var ms = $('memSearch'); if (ms) ms.addEventListener('input', function () { renderMembersTable(); });
     var mc = $('memCsv'); if (mc) mc.addEventListener('click', downloadMembersCsv);
     var adBox = $('adMembers'); if (adBox) adBox.innerHTML = '<div class="dashload">👥 회원 목록을 불러오는 중…</div>';
+    var bs = $('bizSearch'); if (bs) bs.addEventListener('input', function () { renderBusinessesTable(); });
+    var bcs = $('bizCsv'); if (bcs) bcs.addEventListener('click', downloadBusinessesCsv);
+    var bizBox = $('adBusinesses'); if (bizBox) bizBox.innerHTML = '<div class="dashload">🏢 사업자 회원·업체 등록 내역을 불러오는 중…</div>';
   }
   function memberRegion(m) {
     var a = String((m && m.sido) || ''), b = String((m && m.sigungu) || '');
@@ -3585,7 +3687,7 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
   // ---------- membership gate (member only) ----------
   var gateEl = $('gate');
   var memberChip = $('memberChip');
-  var gStep1 = $('gStep1'), gStep2 = $('gStep2');
+  var gStep1 = $('gStep1'), gStep2 = $('gStep2'), gStepBiz = $('gStepBiz');
   var gErr = $('gErr');
   var gSido = $('gSido'), gSgg = $('gSgg');
   var LS_KEY = 'parkmap_member_v1';
@@ -3768,16 +3870,23 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
       var raw = localStorage.getItem(LS_KEY);
       if (raw) { var m = JSON.parse(raw); if (m) return m; }
     } catch (e) {}
+    // 사장님(사업자) 가입만 한 경우 — 업체명으로 로그인 상태를 유지한다.
+    var bz = readBiz();
+    if (bz) return { name: (bz.biz_name || '사업자') + ' 사장님', phone: bz.phone || '', sido: '', sgg: '', sggName: '', mkt: false, admin: false, biz: true, at: bz.created_at || '' };
     if (isMemberAdmin()) return { name: '대표님', phone: '', sido: '', sgg: '', sggName: '', mkt: false, admin: true, at: '' };
     return null;
   }
 
   // 필수 로그인 게이트: 회원 인증(localStorage 저장) 전에는 파크맵을 이용할 수 없다.
   function updateChip() {
+    updateBizChrome();
     if (!memberChip) return;
     var m = readMember();
     if (m) {
-      memberChip.textContent = m.admin ? '대표님 (관리자)' : ('회원 ' + (m.name || '') + '님');
+      var bz = readBiz();
+      if (m.admin) memberChip.textContent = '대표님 (관리자)';
+      else if (bz && !hasStoredMember()) memberChip.textContent = '🏢 ' + (bz.biz_name || '사업자') + ' 사장님';
+      else memberChip.textContent = '회원 ' + (m.name || '') + '님';
       memberChip.hidden = false;
     } else {
       memberChip.textContent = '';
@@ -3856,6 +3965,15 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
     var m = readMember();
     if (!m) return '';
     if (normRefCode(m.ref_code)) return m.ref_code;
+    if (m.biz && !hasStoredMember()) {
+      // 사장님(사업자) 단독 회원 — 일반 회원 정보(LS_KEY)에 쓰지 않고 사업자 기록에만 추천코드를 둔다.
+      var bz = readBiz();
+      if (bz) {
+        if (!normRefCode(bz.ref_code)) { bz.ref_code = generateRefCode(); saveBiz(bz); }
+        return bz.ref_code;
+      }
+      return generateRefCode();
+    }
     if (m.admin) {
       var c = '';
       try { c = normRefCode(localStorage.getItem(LS_REF_SELF)); } catch (e) {}
@@ -4017,7 +4135,19 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
     if (!gateEl) return;
     if (gStep1) gStep1.hidden = n !== 1;
     if (gStep2) gStep2.hidden = n !== 2;
+    if (gStepBiz) gStepBiz.hidden = n !== 'biz';
     if (gErr) gErr.textContent = '';
+    var bzErrEl = $('bzErr'); if (bzErrEl) bzErrEl.textContent = '';
+    if (n === 'biz') {
+      var bc = $('bzCategory');
+      if (bc && pendingBizCat) { bc.value = pendingBizCat; }
+      pendingBizCat = '';
+      var mb = null; try { var mraw = localStorage.getItem(LS_KEY); if (mraw) mb = JSON.parse(mraw); } catch (e) {}
+      if (mb) {
+        if ($('bzOwner') && !$('bzOwner').value) $('bzOwner').value = mb.name || '';
+        if ($('bzPhone') && !$('bzPhone').value) $('bzPhone').value = mb.phone || '';
+      }
+    }
     if (n === 2) {
       fillGateSelects();
       var m = readMember();
@@ -4035,7 +4165,7 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
     if (!gateEl) return;
     gateEl.hidden = false;
     document.body.style.overflow = 'hidden';
-    showGateStep(mode === 'form' ? 2 : 1);
+    showGateStep(mode === 'form' ? 2 : (mode === 'biz' ? 'biz' : 1));
   }
   function closeGate() {
     if (!gateEl || gateEl.hidden) return;
@@ -4074,8 +4204,10 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
     if (!/^01[016789]\d{7,8}$/.test(digits)) errs.push('휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)');
     if (!sc || !gc) errs.push('거주 지역의 시·도와 시·군·구를 모두 선택해 주세요.');
     if (!terms) errs.push('[필수] 이용약관에 동의해 주세요.');
+    if (!mkt) errs.push('[필수] 광고·마케팅 정보 수신 동의에 체크해 주세요.');
     if (errs.length) {
       if (gErr) gErr.textContent = errs.join(' ');
+      if (!mkt) showToast('📣 [필수] 광고·마케팅 정보 수신 동의에 체크해 주세요');
       return;
     }
     var phoneFmt = fmtPhoneDigits(digits);
@@ -4109,6 +4241,436 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
       var i = pendingIdx; pendingIdx = null;
       openDetail(i);
     }
+  }
+
+  // ---------- 🏢 사장님(사업자) 가입 · 내 업체 등록(사진/홍보문구/대행) · 1단계 광고 입점 신청 ----------
+  var BIZ_CATS = ['⛳ 스크린파크골프장', '🏌️ 파크골프 용품·판매점', '🍽️ 주변 식당·카페', '✈️ 파크골프 여행사', '👕 단체복·판촉물·기념품', '🏨 숙박·지역 특산품', '📌 기타 업체'];
+  var BIZ_PLANS = [
+    { v: '메인 스폰서 (월 300,000원)', name: '메인 스폰서', amt: 300000, desc: '전국 메인 상단 스폰서 배너' },
+    { v: '구장 상단 스폰서 (월 55,000원)', name: '구장 상단 스폰서', amt: 55000, desc: '지역·구장 상단 1순위 추천' },
+    { v: '스폰서 배지 (월 33,000원)', name: '스폰서 배지', amt: 33000, desc: '구장 주변 추천 맛집 상위 고정' },
+    { v: '전국대회 스폰서 (월 44,000원)', name: '전국대회 스폰서', amt: 44000, desc: '전국대회·스크린·용품점 강조 노출' }
+  ];
+  var BIZ_MAX_PHOTOS = 3;
+  var BIZ_PHOTOS = [];        // 내 업체 등록 화면에 올려둔 사진 (data:image/jpeg;base64,...) 최대 3장
+  var pendingBizCat = '';     // 파트너 배너에서 넘어올 때 미리 골라둘 업종
+  var BIZ_CACHE = [];         // 관리자 현황 — 사업자 회원·업체 등록 내역
+  var BIZ_LOADED = false;
+  var bizMenuBtn = $('bizMenuBtn');
+
+  function readBiz() {
+    try { var raw = localStorage.getItem(LS_BIZ); var b = raw ? JSON.parse(raw) : null; return (b && b.id) ? b : null; } catch (e) { return null; }
+  }
+  function saveBiz(b) { try { localStorage.setItem(LS_BIZ, JSON.stringify(b)); return true; } catch (e) { return false; } }
+  function hasBizRec() { return !!readBiz(); }
+  function updateBizChrome() { if (bizMenuBtn) bizMenuBtn.hidden = !(IS_MEMBER && hasBizRec()); }
+  function genUuid() {
+    try { if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID(); } catch (e) {}
+    var h = genHex(32);
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-4' + h.slice(13, 16) + '-a' + h.slice(17, 20) + '-' + h.slice(20, 32);
+  }
+  function bizDigits(v) { return String(v == null ? '' : v).replace(/\D/g, '').slice(0, 10); }
+  function fmtBizNo(v) {
+    var d = bizDigits(v);
+    if (d.length <= 3) return d;
+    if (d.length <= 5) return d.slice(0, 3) + '-' + d.slice(3);
+    return d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5);
+  }
+  function bizPlanOf(v) { for (var i = 0; i < BIZ_PLANS.length; i++) if (BIZ_PLANS[i].v === v) return BIZ_PLANS[i]; return null; }
+  function formatWon(n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }
+  function bizWhoHTML(bz) {
+    return '<b>' + esc(bz.biz_name || '') + '</b>' +
+      '<span class="bizcat">' + esc(bz.category || '') + '</span>' +
+      '<span class="bizno">사업자등록번호 ' + esc(bz.biz_no || '') + ' · ' + esc(bz.owner_name || '') + '</span>' +
+      (bz.proxy_requested ? ' <span class="bizproxybadge">🙋 대행요청</span>' : '') +
+      (bz.ad_requested && bz.ad_plan ? ' <span class="bizadbadge">📣 광고신청 · ' + esc(bz.ad_plan) + '</span>' : '');
+  }
+  function supabaseInsertBusiness(rec) {
+    if (!SUPA || !SUPA.url || !SUPA.anon_key || typeof fetch !== 'function') return false;
+    try {
+      var pr = fetch(SUPA.url + '/rest/v1/parkmap_business_members', {
+        method: 'POST',
+        headers: {
+          apikey: SUPA.anon_key,
+          Authorization: 'Bearer ' + SUPA.anon_key,
+          'Content-Type': 'application/json',
+          Prefer: 'return=minimal'
+        },
+        body: JSON.stringify(rec)
+      });
+      if (pr && typeof pr.catch === 'function') pr.catch(function () {});
+      return true;
+    } catch (e) { return false; }
+  }
+
+  // 사업자 가입 제출 (사업자등록번호 10자리 검증 + 자동 하이픈 + 업종 필수)
+  function submitBizSignup(ev) {
+    if (ev) ev.preventDefault();
+    var noEl = $('bzNo'), nmEl = $('bzName'), owEl = $('bzOwner'), phEl = $('bzPhone'), adEl = $('bzAddr'), catEl = $('bzCategory'), termsEl = $('bzTerms'), mktEl = $('bzMkt'), errEl = $('bzErr');
+    var bzD = bizDigits(noEl ? noEl.value : '');
+    var name = (nmEl ? nmEl.value : '').trim();
+    var owner = (owEl ? owEl.value : '').trim();
+    var phDigits = String(phEl ? phEl.value : '').replace(/\D/g, '');
+    var addr = (adEl ? adEl.value : '').trim();
+    var cat = catEl ? catEl.value : '';
+    var terms = termsEl ? termsEl.checked : false;
+    var mkt = mktEl ? mktEl.checked : false;
+    var errs = [];
+    if (bzD.length !== 10) errs.push('사업자등록번호를 10자리 숫자로 정확히 입력해 주세요. (예: 123-45-67890)');
+    if (!name) errs.push('상호명을 입력해 주세요.');
+    if (!owner) errs.push('대표자명을 입력해 주세요.');
+    if (!/^0\d{8,10}$/.test(phDigits)) errs.push('연락처를 정확히 입력해 주세요. (예: 010-1234-5678)');
+    if (!addr) errs.push('매장·업체 주소를 입력해 주세요.');
+    if (BIZ_CATS.indexOf(cat) < 0) errs.push('업종을 선택해 주세요.');
+    if (!terms) errs.push('[필수] 이용약관에 동의해 주세요.');
+    if (!mkt) errs.push('[필수] 광고·마케팅 정보 수신 동의에 체크해 주세요.');
+    if (errs.length) {
+      if (errEl) errEl.textContent = errs.join(' ');
+      if (!mkt) showToast('📣 [필수] 광고·마케팅 정보 수신 동의에 체크해 주세요');
+      return;
+    }
+    if (errEl) errEl.textContent = '';
+    var bizNoFmt = fmtBizNo(bzD);
+    if (noEl) noEl.value = bizNoFmt;
+    var existing = readBiz();
+    var rec = existing || { id: genUuid(), biz_key: genHex(32), created_at: new Date().toISOString() };
+    rec.biz_no = bizNoFmt;
+    rec.biz_name = name;
+    rec.owner_name = owner;
+    rec.phone = fmtPhoneDigits(phDigits);
+    rec.address = addr;
+    rec.category = cat;
+    rec.marketing_agreed = true;
+    rec.updated_at = new Date().toISOString();
+    saveBiz(rec);
+    if (!existing) {
+      // Supabase parkmap_business_members — anon INSERT 전용 (return=minimal 필수)
+      supabaseInsertBusiness({ id: rec.id, biz_key: rec.biz_key, biz_no: rec.biz_no, biz_name: rec.biz_name, owner_name: rec.owner_name, phone: rec.phone, address: rec.address, category: rec.category, marketing_agreed: true });
+    }
+    unlockData();
+    apply();
+    closeGate();
+    updateChip();
+    updateBizChrome();
+    openBizPanel({ fresh: true });
+  }
+
+  // 브라우저에서 800px 이하 JPEG 로 압축 (FileReader → canvas → toDataURL). 미지원 환경은 원본 dataURL 폴백.
+  function canCanvasCompress() {
+    try { var c = document.createElement('canvas'); return !!(c && c.getContext && c.getContext('2d')); } catch (e) { return false; }
+  }
+  function compressImageFile(file, cb) {
+    var fr = null;
+    try { fr = new FileReader(); } catch (e) { fr = null; }
+    if (!fr) { cb(''); return; }
+    fr.onload = function () {
+      var dataUrl = String(fr.result || '');
+      if (!dataUrl || dataUrl.indexOf('data:image/') !== 0) { cb(''); return; }
+      if (!canCanvasCompress()) { cb(dataUrl); return; }
+      try {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var max = 800, w = img.naturalWidth || img.width || 0, h = img.naturalHeight || img.height || 0;
+            if (!w || !h) { cb(dataUrl); return; }
+            var sc = Math.min(1, max / Math.max(w, h));
+            var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+            var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+            var ctx = cv.getContext('2d');
+            if (!ctx) { cb(dataUrl); return; }
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, cw, ch);
+            ctx.drawImage(img, 0, 0, cw, ch);
+            var out = cv.toDataURL('image/jpeg', 0.82);
+            cb((out && out.indexOf('data:image/jpeg') === 0) ? out : dataUrl);
+          } catch (e) { cb(dataUrl); }
+        };
+        img.onerror = function () { cb(dataUrl); };
+        img.src = dataUrl;
+      } catch (e) { cb(dataUrl); }
+    };
+    fr.onerror = function () { cb(''); };
+    try { fr.readAsDataURL(file); } catch (e) { cb(''); }
+  }
+  function renderBizPhotos() {
+    var box = $('bpPhotoPrev'); if (!box) return;
+    if (!BIZ_PHOTOS.length) { box.innerHTML = '<span class="bpph-empty">올린 사진이 없습니다. (최대 3장)</span>'; return; }
+    box.innerHTML = BIZ_PHOTOS.map(function (src, i) {
+      return '<span class="bpph"><img src="' + esc(src) + '" alt="내 업체 사진 ' + (i + 1) + '">' +
+        '<button type="button" class="bpph-x" data-bpphotox="' + i + '" aria-label="사진 삭제">×</button></span>';
+    }).join('') + '<span class="bpph-count">' + BIZ_PHOTOS.length + ' / ' + BIZ_MAX_PHOTOS + '장</span>';
+  }
+  function handleBizFiles(files) {
+    if (!files || !files.length) return;
+    var list = Array.prototype.slice.call(files);
+    var room = BIZ_MAX_PHOTOS - BIZ_PHOTOS.length;
+    if (room <= 0) { showToast('사진은 최대 3장까지 올릴 수 있어요'); return; }
+    var picked = list.slice(0, room);
+    var idx = 0;
+    function next() {
+      if (idx >= picked.length) {
+        var inp = $('bpPhotos'); if (inp) { try { inp.value = ''; } catch (e) {} }
+        renderBizPhotos();
+        var err = $('bpErr'); if (err) err.textContent = '';
+        return;
+      }
+      var f = picked[idx++];
+      compressImageFile(f, function (dataUrl) {
+        if (dataUrl && dataUrl.indexOf('data:image/') === 0 && BIZ_PHOTOS.length < BIZ_MAX_PHOTOS) BIZ_PHOTOS.push(dataUrl);
+        next();
+      });
+    }
+    next();
+  }
+  function setBizProxyState() {
+    var p = $('bpProxy'), on = !!(p && p.checked);
+    var promo = $('bpPromo'), photos = $('bpPhotos');
+    if (promo) promo.disabled = on;
+    if (photos) photos.disabled = on;
+  }
+  function updateBizPayInfo() {
+    var box = $('bpPayInfo'); if (!box) return;
+    var sel = document.querySelector('input[name="bp_plan"]:checked');
+    var p = sel ? bizPlanOf(sel.value) : null;
+    if (!p) { box.hidden = true; return; }
+    box.hidden = false;
+    var nm = $('bpPayPlan'), am = $('bpPayAmt');
+    if (nm) nm.textContent = p.name;
+    if (am) am.textContent = '· 월 ' + formatWon(p.amt) + ' (VAT 별도)';
+  }
+  function applyBizToPanel(bz) {
+    var who = $('bpWho'); if (who) who.innerHTML = bizWhoHTML(bz);
+    var promo = $('bpPromo'); if (promo) promo.value = bz.promo_text || '';
+    var proxy = $('bpProxy'); if (proxy) proxy.checked = !!bz.proxy_requested;
+    BIZ_PHOTOS = Array.isArray(bz.photos) ? bz.photos.slice(0, BIZ_MAX_PHOTOS) : [];
+    var dep = $('bpDepositor'); if (dep) dep.value = bz.depositor_name || '';
+    var tx = $('bpTaxEmail'); if (tx) tx.value = bz.tax_email || '';
+    var radios = document.querySelectorAll('input[name="bp_plan"]');
+    for (var i = 0; i < radios.length; i++) radios[i].checked = !!(bz.ad_plan && radios[i].value === bz.ad_plan);
+    setBizProxyState();
+    renderBizPhotos();
+    updateBizPayInfo();
+  }
+  function openBizPanel(opts) {
+    if (!IS_MEMBER) return;
+    var bz = readBiz();
+    if (!bz) { openBizEntry(''); return; }
+    var m = $('bizPanel'); if (!m) return;
+    applyBizToPanel(bz);
+    var err = $('bpErr'); if (err) { err.textContent = ''; err.hidden = true; }
+    var msg = $('bpMsg'); if (msg) { msg.textContent = ''; msg.className = 'bpmsg'; }
+    m.hidden = false;
+    if (document.body) document.body.style.overflow = 'hidden';
+    // 본인 조회 RPC — 다른 기기에서 올린 사진·문구가 있으면 최신 상태로 맞춘다 (실패 시 기기 저장값 유지)
+    if (!isMiniEnv() && bz.id && bz.biz_key) {
+      supaRpc('parkmap_business_get', { p_id: bz.id, p_biz_key: bz.biz_key }).then(function (j) {
+        if (!j || !j.ok || !j.business) return;
+        var cur = readBiz(); if (!cur || cur.id !== bz.id) return;
+        var s = j.business, merged = {};
+        for (var k in cur) merged[k] = cur[k];
+        ['promo_text', 'photos', 'proxy_requested', 'ad_plan', 'ad_plan_amount', 'depositor_name', 'tax_email', 'ad_requested', 'ad_requested_at'].forEach(function (f) {
+          if (s[f] !== undefined && s[f] !== null) merged[f] = s[f];
+        });
+        saveBiz(merged);
+        var mp = $('bizPanel');
+        if (mp && !mp.hidden) {
+          var hadMsg = $('bpMsg') ? $('bpMsg').textContent : '';
+          applyBizToPanel(merged);
+          if (hadMsg && $('bpMsg')) $('bpMsg').textContent = hadMsg;
+        }
+      });
+    }
+  }
+  function closeBizPanel() {
+    var m = $('bizPanel'); if (!m || m.hidden) return;
+    m.hidden = true;
+    if (document.body && (!detailEl || detailEl.hidden) && (!gateEl || gateEl.hidden) && (!($('adminDash') && !$('adminDash').hidden)) && (!($('mAdminGate') && !$('mAdminGate').hidden)) && (!($('shareModal') && !$('shareModal').hidden)) && (!($('memberMenu') && !$('memberMenu').hidden))) document.body.style.overflow = '';
+  }
+  // 파트너 배너 · 사장님 메뉴 진입: 사업자 가입 전이면 사업자 가입 폼(업종 미리 선택), 이미 가입했으면 내 업체 등록 화면
+  function openBizEntry(cat) {
+    if (!IS_MEMBER) return;
+    if (hasBizRec()) { openBizPanel({}); return; }
+    pendingBizCat = (cat && BIZ_CATS.indexOf(cat) >= 0) ? cat : '';
+    openGate('biz');
+  }
+  function submitBizPanel(ev) {
+    if (ev) ev.preventDefault();
+    var bz = readBiz();
+    var errEl = $('bpErr'), msgEl = $('bpMsg'), btn = $('bpSubmit');
+    if (!bz) { openBizEntry(''); return; }
+    var promo = ($('bpPromo') ? $('bpPromo').value : '').trim();
+    var proxy = !!($('bpProxy') && $('bpProxy').checked);
+    var sel = document.querySelector('input[name="bp_plan"]:checked');
+    var plan = sel ? sel.value : '';
+    var planObj = bizPlanOf(plan);
+    var dep = ($('bpDepositor') ? $('bpDepositor').value : '').trim();
+    var tax = ($('bpTaxEmail') ? $('bpTaxEmail').value : '').trim();
+    if (promo.length > 500) promo = promo.slice(0, 500);
+    var errs = [];
+    if (!proxy && !promo && !BIZ_PHOTOS.length) errs.push('홍보 문구를 입력하거나 사진을 1장 이상 올려주세요. 어려우시면 🙋 사진·홍보문구 등록 대행 요청을 체크해 주세요.');
+    if (plan) {
+      if (!dep) errs.push('광고 신청 시 입금자명을 입력해 주세요.');
+      if (!tax) errs.push('세금계산서를 받을 이메일을 입력해 주세요.');
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(tax)) errs.push('세금계산서 이메일 형식을 확인해 주세요.');
+    }
+    if (errs.length) {
+      if (errEl) { errEl.textContent = errs.join(' '); errEl.hidden = false; }
+      if (msgEl) msgEl.textContent = '';
+      return;
+    }
+    if (errEl) { errEl.textContent = ''; errEl.hidden = true; }
+    var now = new Date().toISOString();
+    var upd = {
+      promo_text: promo,
+      photos: BIZ_PHOTOS.slice(0, BIZ_MAX_PHOTOS),
+      proxy_requested: proxy,
+      ad_plan: plan,
+      ad_plan_amount: planObj ? planObj.amt : 0,
+      depositor_name: dep,
+      tax_email: tax,
+      ad_requested: !!plan,
+      ad_requested_at: plan ? (bz.ad_requested_at || now) : '',
+      updated_at: now
+    };
+    function merged() { var o = {}, k; for (k in bz) o[k] = bz[k]; for (k in upd) o[k] = upd[k]; return o; }
+    function done(online) {
+      var m2 = merged();
+      saveBiz(m2);
+      var who = $('bpWho'); if (who) who.innerHTML = bizWhoHTML(m2);
+      if (msgEl) {
+        msgEl.className = 'bpmsg ok';
+        msgEl.textContent = (online ? '✅ 접수 완료! ' : '✅ 이 기기에 저장했어요. ') +
+          (plan ? '광고 입점 신청이 접수되었습니다. 담당자가 입금 계좌·세금계산서 안내를 보내드립니다.'
+                : (proxy ? '사진·홍보문구 등록 대행 요청이 접수되었습니다. 담당자가 연락드립니다.'
+                         : '내 업체 등록이 완료되었습니다. 담당자 확인 후 파크맵에 소개됩니다.'));
+      }
+      if (btn) { btn.disabled = false; btn.textContent = '내 업체 등록 · 광고 신청 접수'; }
+      showToast(plan ? '광고 입점 신청이 접수되었어요' : (proxy ? '등록 대행 요청이 접수되었어요' : '내 업체 등록이 접수되었어요'));
+    }
+    if (btn) { btn.disabled = true; btn.textContent = '접수 중…'; }
+    if (isMiniEnv() || !SUPA || !SUPA.url || typeof fetch !== 'function') { done(false); return; }
+    supaRpc('parkmap_business_update', {
+      p_id: bz.id, p_biz_key: bz.biz_key,
+      p_promo_text: promo, p_photos: BIZ_PHOTOS.slice(0, BIZ_MAX_PHOTOS), p_proxy: proxy,
+      p_ad_plan: plan, p_ad_amount: planObj ? planObj.amt : 0,
+      p_depositor: dep, p_tax_email: tax, p_ad_requested: !!plan
+    }).then(function (j) {
+      if (j && j.ok) { done(true); }
+      else if (j && j.error === 'unauthorized') {
+        if (btn) { btn.disabled = false; btn.textContent = '내 업체 등록 · 광고 신청 접수'; }
+        if (errEl) { errEl.textContent = '저장된 사업자 정보를 확인하지 못했어요. 사업자 가입부터 다시 진행해 주세요.'; errEl.hidden = false; }
+      } else {
+        done(false);
+      }
+    });
+  }
+
+  // ---------- 📊 관리자 현황 — 🏢 사업자 회원·업체 등록 내역 (CSV · 사진 미리보기) ----------
+  function filteredBusinesses() {
+    var el = $('bizSearch');
+    var q = el ? String(el.value || '').trim().toLowerCase() : '';
+    if (!q) return BIZ_CACHE;
+    var toks = q.split(/\s+/);
+    return BIZ_CACHE.filter(function (b) {
+      var hay = [b.biz_name, b.category, b.biz_no, b.owner_name, b.phone, b.address, b.ad_plan, b.promo_text, b.depositor_name, b.tax_email, b.proxy_requested ? '대행요청' : ''].join(' ').toLowerCase();
+      return toks.every(function (t) { return hay.indexOf(t) >= 0; });
+    });
+  }
+  function bizPhotosHTML(b) {
+    var ph = Array.isArray(b.photos) ? b.photos : [];
+    if (!ph.length) return '<span class="biznos">-</span>';
+    return '<span class="bizthumbs">' + ph.slice(0, BIZ_MAX_PHOTOS).map(function (src, i) {
+      return '<button type="button" class="bizthumbbtn" data-bizimg="' + esc(src) + '" title="사진 ' + (i + 1) + ' 크게 보기"><img class="bizthumb" src="' + esc(src) + '" alt="사진 ' + (i + 1) + '"></button>';
+    }).join('') + '</span>';
+  }
+  function renderBusinessesTable() {
+    var box = $('adBusinesses'); if (!box) return;
+    var list = filteredBusinesses();
+    var cnt = $('bizCount');
+    if (cnt) cnt.textContent = (BIZ_CACHE.length && list.length !== BIZ_CACHE.length) ? ('검색 ' + list.length + '곳 / 전체 ' + BIZ_CACHE.length + '곳') : ((BIZ_LOADED ? BIZ_CACHE.length : 0) + '곳');
+    if (!BIZ_LOADED) return;
+    if (!BIZ_CACHE.length) { box.innerHTML = '<div class="dashempty">아직 사업자 가입·업체 등록 내역이 없습니다.</div>'; return; }
+    if (!list.length) { box.innerHTML = '<div class="dashempty">검색 결과가 없습니다.</div>'; return; }
+    box.innerHTML = '<div class="dtablewrap"><table class="dtable biztable"><thead><tr><th>상호 · 업종</th><th>사업자등록번호</th><th>대표자</th><th>연락처</th><th>주소</th><th>등록 상태</th><th>광고 신청 상품</th><th>사진</th><th>가입일시</th></tr></thead><tbody>' +
+      list.map(function (b) {
+        var badges = [];
+        if (b.proxy_requested) badges.push('<span class="bizbadge proxy">🙋 대행요청</span>');
+        else if (b.promo_text || (b.photos && b.photos.length)) badges.push('<span class="bizbadge done">✅ 등록완료</span>');
+        else badges.push('<span class="bizbadge wait">⏳ 등록대기</span>');
+        var ad = (b.ad_requested && b.ad_plan)
+          ? ('<b>' + dashEsc(b.ad_plan) + '</b>' +
+             (b.ad_plan_amount ? '<br>' + dashEsc(formatWon(b.ad_plan_amount)) + ' <span class="biznos">(VAT 별도)</span>' : '') +
+             (b.depositor_name ? '<br>입금자: ' + dashEsc(b.depositor_name) : '') +
+             (b.tax_email ? '<br>세금계산서: ' + dashEsc(b.tax_email) : '') +
+             (b.ad_requested_at ? '<br><span class="biznos">' + dashEsc(dashDateTime(b.ad_requested_at)) + '</span>' : ''))
+          : '<span class="biznos">-</span>';
+        var promo = b.promo_text ? '<div class="bizpromo">' + dashEsc(b.promo_text) + '</div>' : '';
+        return '<tr>' +
+          '<td><b>' + dashEsc(b.biz_name) + '</b><br><span class="bizcat">' + dashEsc(b.category) + '</span>' + promo + '</td>' +
+          '<td class="bizno">' + dashEsc(b.biz_no) + '</td>' +
+          '<td>' + dashEsc(b.owner_name) + '</td>' +
+          '<td>' + dashEsc(b.phone) + '</td>' +
+          '<td>' + dashEsc(b.address) + '</td>' +
+          '<td>' + badges.join(' ') + '</td>' +
+          '<td>' + ad + '</td>' +
+          '<td>' + bizPhotosHTML(b) + '</td>' +
+          '<td>' + dashEsc(dashDateTime(b.created_at)) + '</td>' +
+          '</tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  function loadAdminBusinesses() {
+    var box = $('adBusinesses'); if (!box) return;
+    BIZ_LOADED = false;
+    var cred = adminCredParams();
+    if (isMiniEnv() || !cred) { box.innerHTML = '<div class="dashempty">' + dashEsc(MINI_DASH_MSG) + '</div>'; return; }
+    box.innerHTML = '<div class="dashload">🏢 사업자 회원·업체 등록 내역을 불러오는 중…</div>';
+    supaRpc('get_parkmap_admin_businesses', cred).then(function (j) {
+      if (j == null || j.error) {
+        box.innerHTML = '<div class="dashempty">사업자 회원 목록을 불러오지 못했어요.' + (j && j.error === 'unauthorized' ? ' 다시 로그인해 주세요.' : '') + '</div>';
+        return;
+      }
+      BIZ_CACHE = Array.isArray(j.businesses) ? j.businesses : [];
+      BIZ_LOADED = true;
+      renderBusinessesTable();
+    });
+  }
+  function businessesCsvText(list) {
+    var rows = [['상호명', '업종', '사업자등록번호', '대표자명', '연락처', '주소', '광고 수신 동의', '등록 상태', '홍보문구', '사진수', '광고 신청 상품', '월 금액(원)', '입금자명', '세금계산서 이메일', '광고 신청 일시', '가입일시']];
+    (list || []).forEach(function (b) {
+      var st = b.proxy_requested ? '🙋 대행요청' : ((b.promo_text || (b.photos && b.photos.length)) ? '등록완료' : '등록대기');
+      rows.push([b.biz_name || '', b.category || '', b.biz_no || '', b.owner_name || '', b.phone || '', b.address || '', (b.marketing_agreed === false ? '미동의' : '동의'), st, b.promo_text || '', (b.photos && b.photos.length) || 0,
+        (b.ad_requested && b.ad_plan) ? b.ad_plan : '', b.ad_plan_amount || 0, b.depositor_name || '', b.tax_email || '',
+        b.ad_requested_at ? dashDateTime(b.ad_requested_at) : '', dashDateTime(b.created_at)]);
+    });
+    return '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+  }
+  function downloadBusinessesCsv() {
+    var list = filteredBusinesses();
+    var csv = businessesCsvText(list);
+    var fname = 'parkmap_businesses_' + (new Date().toISOString().slice(0, 10).replace(/-/g, '')) + '.csv';
+    try {
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = fname; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 100);
+      var msg = $('bizCsvMsg'); if (msg) msg.textContent = fname + ' (' + list.length + '곳) 다운로드를 시작했어요';
+    } catch (e) {
+      var msg2 = $('bizCsvMsg'); if (msg2) msg2.textContent = 'CSV 다운로드에 실패했어요';
+    }
+  }
+  function showBizPhoto(src) {
+    var pv = $('photoView'), img = $('photoViewImg');
+    if (!pv || !img) return;
+    img.src = src || '';
+    pv.hidden = false;
+    if (document.body) document.body.style.overflow = 'hidden';
+  }
+  function closeBizPhoto() {
+    var pv = $('photoView'); if (!pv || pv.hidden) return;
+    pv.hidden = true;
+    var img = $('photoViewImg'); if (img) img.removeAttribute('src');
+    if (document.body && (!detailEl || detailEl.hidden) && (!gateEl || gateEl.hidden) && (!($('adminDash') && !$('adminDash').hidden))) document.body.style.overflow = '';
   }
 
   // ---------- tournaments (member only) ----------
@@ -4458,6 +5020,14 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
       goAdsTab();
     });
 
+    // ✈️ 여행·투어 / 👕 단체복·판촉물 파트너 배너 → 사업자 입점·광고 신청 모달(업종 자동 선택)
+    document.addEventListener('click', function (e) {
+      var el = (e.target && e.target.closest) ? e.target.closest('[data-bizpartner]') : null;
+      if (!el) return;
+      e.preventDefault();
+      if (IS_MEMBER) openBizEntry(el.getAttribute('data-bizpartner'));
+    });
+
     // 광고·제휴 탭: 온라인 입점 신청 폼
     var adf = $('adForm');
     if (adf) adf.addEventListener('submit', submitAdForm);
@@ -4580,6 +5150,29 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
       if (memberChip) memberChip.addEventListener('click', function () {
         if (readMember()) openMemberMenu();
       });
+      // 🏢 사장님(사업자) 가입 · 내 업체 등록 · 광고 입점 신청
+      var gbb = $('gBizBtn'); if (gbb) gbb.addEventListener('click', function () { pendingBizCat = ''; showGateStep('biz'); });
+      var bzb = $('bzBack'); if (bzb) bzb.addEventListener('click', function () { pendingBizCat = ''; showGateStep(1); });
+      var bzf = $('bizSignupForm'); if (bzf) bzf.addEventListener('submit', submitBizSignup);
+      var bzNoEl = $('bzNo');
+      if (bzNoEl) bzNoEl.addEventListener('input', function () { bzNoEl.value = fmtBizNo(bzNoEl.value); });
+      var bpFormEl = $('bpForm'); if (bpFormEl) bpFormEl.addEventListener('submit', submitBizPanel);
+      if (bpFormEl) bpFormEl.addEventListener('change', function (e) { if (e.target && e.target.name === 'bp_plan') updateBizPayInfo(); });
+      var bzpEl = $('bizPanel');
+      if (bzpEl) bzpEl.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('[data-bzclose]')) { closeBizPanel(); return; }
+        var x = e.target.closest ? e.target.closest('[data-bpphotox]') : null;
+        if (x) { e.preventDefault(); var xi = Number(x.getAttribute('data-bpphotox')); if (!isNaN(xi)) { BIZ_PHOTOS.splice(xi, 1); renderBizPhotos(); } return; }
+      });
+      var bpPhotosEl = $('bpPhotos'); if (bpPhotosEl) bpPhotosEl.addEventListener('change', function () { handleBizFiles(bpPhotosEl.files); });
+      var bpProxyEl = $('bpProxy'); if (bpProxyEl) bpProxyEl.addEventListener('change', setBizProxyState);
+      var bpLaterEl = $('bpLater'); if (bpLaterEl) bpLaterEl.addEventListener('click', closeBizPanel);
+      var bmBtn = $('bizMenuBtn'); if (bmBtn) bmBtn.addEventListener('click', function () { openBizPanel({}); });
+      var pvEl = $('photoView'); if (pvEl) pvEl.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-pvclose]')) closeBizPhoto(); });
+      var dshBiz = $('adminDash'); if (dshBiz) dshBiz.addEventListener('click', function (e) {
+        var th = e.target.closest ? e.target.closest('[data-bizimg]') : null;
+        if (th) { e.preventDefault(); showBizPhoto(th.getAttribute('data-bizimg')); }
+      });
       // 👤 회원 메뉴 (회원 정보 수정 · 일반 회원만 보기 · 완전 로그아웃)
       var mmEl = $('memberMenu');
       if (mmEl) mmEl.addEventListener('click', function (e) {
@@ -4590,6 +5183,7 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
         if (b.id === 'mmEdit') { closeMemberMenu(); openGate('form'); }
         else if (b.id === 'mmAdminOut') { memberAdminLogout(); }
         else if (b.id === 'mmLogout') { memberFullLogout(); }
+        else if (b.id === 'mmBiz') { closeMemberMenu(); openBizPanel({}); }
       });
       // 🎁 공유하기 배너·모달
       var shareOpenBtn = $('shareOpen');
@@ -4641,6 +5235,8 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
 
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
+      var pvEsc = $('photoView'); if (pvEsc && !pvEsc.hidden) { closeBizPhoto(); return; }
+      var bzpEsc = $('bizPanel'); if (bzpEsc && !bzpEsc.hidden) { closeBizPanel(); return; }
       var ig = $('iosGuide');
       if (ig && !ig.hidden) { closeInstallGuide(); return; }
       var mmEsc = $('memberMenu'); if (mmEsc && !mmEsc.hidden) { closeMemberMenu(); return; }
@@ -4834,6 +5430,7 @@ window.PG_SALES_ENC="vPAIXSpkr0LJYn8yCRQs2HiJ6taGUilVcHHhsGE9MgH+URjdE6DzhTHF18l
     applyVB(true);
     if (IS_MEMBER) {
       updateAdminChrome();
+      updateBizChrome();
       var wantAdmin = isAdminQuery();   // ?admin=1 관리자 링크
       if (wantAdmin && !isMemberAdmin()) openAdminAuth('admin');
       if (!readMember()) {

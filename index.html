@@ -860,6 +860,19 @@ h1,h2,h3,h4,p{margin:0}
 
 /* ---------- PC/태블릿 헤더 파람이 골프 애니메이션 ---------- */
 .hdr-anim{display:none}
+/* 모바일(≤719px): 헤더 버튼(관리자 현황·내 정보 등)과 겹치지 않도록 헤더 아래 전용 컴팩트 트랙 */
+@media (max-width:719px){
+  .ab-in{flex-wrap:wrap; row-gap:2px}
+  .brand{flex:1 1 60px; min-width:0}
+  .hdr-anim{display:block; position:relative; order:9; flex:1 1 100%; width:100%; height:34px; margin:0; overflow:hidden}
+  .hdr-anim .ha-stage{position:absolute; inset:1px 0 0 0}
+  .hdr-anim .ha-grass{position:absolute; left:0; right:6px; bottom:5px; height:3px; border-radius:99px; background:linear-gradient(90deg,#a7f3d0,#34d399 45%,#16a34a)}
+  .hdr-anim .ha-parami{position:absolute; bottom:7px; left:2%; width:30px; height:30px; display:block; animation:ha-run 6s ease-in-out infinite; will-change:left,transform}
+  .hdr-anim .ha-ball{position:absolute; bottom:8px; left:42%; width:9px; height:9px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff, #e5e7eb 55%, #9ca3af); box-shadow:0 1px 2px rgb(0 0 0 / .25); animation:ha-ball 6s ease-in-out infinite; will-change:left,transform,opacity}
+  .hdr-anim .ha-flag{position:absolute; right:5px; bottom:5px; width:2px; height:22px; background:#475569; border-radius:2px}
+  .hdr-anim .ha-flag i{position:absolute; left:2px; top:1px; width:0; height:0; border-top:4px solid transparent; border-bottom:4px solid transparent; border-left:10px solid #ef4444}
+  .hdr-anim .ha-hole{position:absolute; right:2px; bottom:3px; width:12px; height:4px; border-radius:50%; background:#0f172a; opacity:.85}
+}
 @media (min-width:720px){
   .hdr-anim{display:block; position:relative; flex:1 1 auto; min-width:120px; height:54px; margin:0 6px; overflow:hidden}
   .hdr-anim .ha-stage{position:absolute; inset:4px 0 0 0}
@@ -1566,10 +1579,10 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
           <div class="affield">
             <span class="aflabel">희망 구좌</span>
             <div class="afopts" role="radiogroup" aria-label="희망 구좌">
-              <label class="afopt"><input type="radio" name="ad_plan" value="전국 메인 스폰서 (월 30만 원)"><span><b>전국 메인 스폰서</b><em>월 30만 원</em></span></label>
-              <label class="afopt"><input type="radio" name="ad_plan" value="지역 1순위 (월 5.5만 원)"><span><b>지역 1순위</b><em>월 5.5만 원</em></span></label>
-              <label class="afopt"><input type="radio" name="ad_plan" value="구장 추천 맛집 (월 3.3만 원)"><span><b>구장 추천 맛집</b><em>월 3.3만 원</em></span></label>
-              <label class="afopt"><input type="radio" name="ad_plan" value="스크린·용품점 강조 (월 4.4만 원)"><span><b>스크린·용품점 강조</b><em>월 4.4만 원</em></span></label>
+              <label class="afopt"><input type="radio" name="ad_plan" value="전국 메인 스폰서 (상단 배너 노출 · 별도 협의)"><span><b>전국 메인 스폰서</b><em>상단 배너 노출 · 별도 협의</em></span></label>
+              <label class="afopt"><input type="radio" name="ad_plan" value="지역 1순위 (지역 검색 최상단 · 별도 협의)"><span><b>지역 1순위</b><em>지역 검색 최상단 · 별도 협의</em></span></label>
+              <label class="afopt"><input type="radio" name="ad_plan" value="구장 추천 맛집 (구장 상세 주변 맛집 상단 · 별도 협의)"><span><b>구장 추천 맛집</b><em>구장 상세 주변 맛집 상단 · 별도 협의</em></span></label>
+              <label class="afopt"><input type="radio" name="ad_plan" value="스크린·용품점 강조 (스크린·용품점 강조 노출 · 별도 협의)"><span><b>스크린·용품점 강조</b><em>스크린·용품점 강조 노출 · 별도 협의</em></span></label>
             </div>
           </div>
           <div class="affield">

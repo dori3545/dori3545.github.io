@@ -163,6 +163,15 @@ h1,h2,h3,h4,p{margin:0}
 .schip .n{font-size:11.5px; font-weight:600; color:var(--quiet)}
 .schip.on{background:var(--key); color:var(--on-key)}
 .schip.on .n{opacity:.8; color:var(--on-key)}
+/* 시·도 선택 시 지도 바로 위에 펼쳐지는 시·군·구 빠른 선택 칩 */
+.gustrip{gap:6px; padding:0 0 8px}
+.gustrip[hidden]{display:none}
+.gchip{flex:0 0 auto; min-height:36px; padding:0 11px; border-radius:999px; background:var(--card); box-shadow:inset 0 0 0 1.5px var(--spon-line); font-size:12.5px; font-weight:700; color:var(--text); display:inline-flex; align-items:center; gap:5px; transition:transform .12s ease-out}
+.gchip:active{transform:scale(.97)}
+.gchip .n{font-size:11px; font-weight:600; color:var(--quiet)}
+.gchip.on{background:var(--key); color:var(--on-key); box-shadow:none}
+.gchip.on .n{color:var(--on-key); opacity:.85}
+@media (min-width:900px){ .gchip{min-height:40px; padding:0 13px; font-size:13px} }
 
 .mapcard{position:relative; background:var(--card); border-radius:20px; padding:10px 8px 8px}
 @media (min-width:900px){ .mapcard{padding:14px 14px 10px} }
@@ -208,6 +217,7 @@ h1,h2,h3,h4,p{margin:0}
 #map .plabel.off{opacity:0}
 #map .mlabel{font-size:calc(var(--lbl,34px) * .7); font-weight:600; fill:var(--text); text-anchor:middle; dominant-baseline:central; paint-order:stroke; stroke:var(--halo); stroke-width:calc(var(--lbl,34px) * .13); stroke-linejoin:round; pointer-events:none; opacity:0; transition:opacity .2s ease-out}
 #map .mlabel.on{opacity:.96}
+#map .mlabel.sel{fill:#FFFFFF; stroke:rgba(15,23,42,.55); font-weight:800; opacity:1}
 
 /* ---------- panel ---------- */
 .panel{background:var(--card); border-radius:20px}
@@ -1045,6 +1055,7 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
           </div>
         </div>
         <div class="sidostrip" id="sidoStrip" role="group" aria-label="시·도 빠른 선택"></div>
+        <div class="sidostrip gustrip" id="guStrip" role="group" aria-label="시·군·구 빠른 선택" hidden></div>
         <div class="mapcard">
           <div class="mapbar">
             <span class="mapcap" id="mapCap"></span>
@@ -1359,6 +1370,7 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
   var hint = $('hint');
   var legend = $('legend');
   var sidoStrip = $('sidoStrip');
+  var guStrip = $('guStrip');
   var chipsEl = $('filterChips');
   var brandRow = $('brandRow');
   var nearbyBtn = $('nearbyBtn');
@@ -1369,6 +1381,7 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
   var k = 1;
   var pathByCode = {};
   var mlabelByCode = {};
+  var plabelList = [];
   var skipBB = { '37430': 1, '23320': 1 };   // 울릉군·옹집군 섬 제외 (시도 확대용)
 
   // ---------- 17개 시·도 파스텔 색상 + 확대 시 같은 계열 명암 (4번 시안) ----------
@@ -1432,7 +1445,7 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
       var t = document.createElementNS(SVGNS, 'text');
       t.setAttribute('x', m.cx); t.setAttribute('y', m.cy);
       t.setAttribute('class', 'mlabel');
-      t.textContent = m.l;
+      t.textContent = shortRegionName(m.r, false);
       gLab.appendChild(t);
       mlabelByCode[m.c] = t;
     });
@@ -1443,6 +1456,7 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
       t.setAttribute('data-prov', pl.c);
       t.textContent = pl.l;
       gPLab.appendChild(t);
+      plabelList.push(t);
     });
 
     // events
@@ -1586,22 +1600,127 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
     v[1] = Math.min(Math.max(v[1], 0), Math.max(0, maxY));
     return v;
   }
+  // 시·도가 선택된 상태(확대된 시·군·구 지도)에서는 라벨을 조금 더 크게(42) 보여 가독성을 올린다.
+  function labelBasePx() { return S.prov ? 42 : 34; }
   function applyVB(runLabels) {
     svg.setAttribute('viewBox', vb[0].toFixed(1) + ' ' + vb[1].toFixed(1) + ' ' + vb[2].toFixed(1) + ' ' + vb[3].toFixed(1));
     k = GEO.W / vb[2];
-    svg.style.setProperty('--lbl', (34 / k).toFixed(2) + 'px');
+    svg.style.setProperty('--lbl', (labelBasePx() / k).toFixed(2) + 'px');
     svg.classList.toggle('zoomed', k > 1.02);
     svg.classList.toggle('deep', k >= 6);
     if (runLabels !== false) updateLabels();
     updateParami();
   }
+
+  // ---------- 시·군·구 라벨 이름 축약 · 겹침 감지/회피 배치 ----------
+  // 예: '고양시 일산서구' → '일산서구' (기본) / '일산서' (시·도 선택 시 구까지 축약)
+  //     '인천 중구·영종' → '중구' · '중구/서구/남구/동구/북구' 같은 1글자 동명 구는 그대로 둔다.
+  var LBL_KEEP = { '중구': 1, '서구': 1, '남구': 1, '동구': 1, '북구': 1 };
+  function shortRegionName(name, compact) {
+    var s = String(name || '').replace(/\s*·.*$/, '').trim();
+    var mm = s.match(/^\S+시\s+(.+)$/);
+    if (mm) s = mm[1];
+    if (compact && s.length >= 3 && /구$/.test(s) && !LBL_KEEP[s]) s = s.slice(0, -1);
+    return s || String(name || '');
+  }
+  function estLabelWidth(txt, fs) {
+    var w = 0;
+    for (var i = 0; i < txt.length; i++) {
+      var ch = txt.charCodeAt(i);
+      if (ch >= 0xAC00 && ch <= 0xD7A3) w += fs;
+      else if (ch === 0x20 || ch === 0xB7) w += fs * 0.45;
+      else w += fs * 0.6;
+    }
+    return w * 0.96 + fs * 0.25;
+  }
+  function labelBoxSize(el, txt, fs) {
+    var w = 0, h = 0;
+    try {
+      if (typeof el.getBBox === 'function') {
+        var bb = el.getBBox();
+        if (bb && bb.width > 0) { w = bb.width; h = bb.height; }
+      }
+    } catch (e) { w = 0; h = 0; }
+    if (!w) { w = estLabelWidth(txt, fs); h = fs * 1.02; }
+    return [w + fs * 0.22, Math.max(h, fs) + fs * 0.2];
+  }
   function updateLabels() {
-    var minA = isWide() ? 900 : 2600;
+    if (!svg) return;
+    var lblBase = labelBasePx();
+    try { svg.style.setProperty('--lbl', (lblBase / k).toFixed(2) + 'px'); } catch (e) {}
     var show = k >= 1.9;
+    var fs = (lblBase / k) * 0.7;
+    var minA = 900;
+    var vx0 = vb[0], vy0 = vb[1], vx1 = vb[0] + vb[2], vy1 = vb[1] + vb[3];
+    // 시·도를 선택한 상태에서는 시·도 이름표(서울·경기 등)를 모두 숨겨 시·군·구 라벨과 겹치지 않게 한다.
+    for (var pi = 0; pi < plabelList.length; pi++) {
+      plabelList[pi].classList.toggle('off', !!S.prov);
+    }
+    var cands = [];
     GEO.muni.forEach(function (m) {
       var el = mlabelByCode[m.c];
       if (!el) return;
-      el.classList.toggle('on', show && m.a * k * k >= minA);
+      var inProv = !!S.prov && m.prov === S.prov;
+      var vis = show && (!S.prov || inProv) && m.a * k * k >= minA;
+      if (vis && (m.cx < vx0 - fs || m.cx > vx1 + fs || m.cy < vy0 - fs || m.cy > vy1 + fs)) vis = false;
+      if (!vis) {
+        el.classList.remove('on'); el.classList.remove('sel');
+        el.setAttribute('x', m.cx); el.setAttribute('y', m.cy);
+        return;
+      }
+      var txt = shortRegionName(m.r, inProv);
+      if (el.textContent !== txt) el.textContent = txt;
+      cands.push(m);
+    });
+    // 우선순위: 선택한 지역 → 구장 많은 지역 → 면적 큰 지역 → 코드순
+    cands.sort(function (a, b) {
+      if (S.region) {
+        if (a.c === S.region && b.c !== S.region) return -1;
+        if (b.c === S.region && a.c !== S.region) return 1;
+      }
+      var ca = (byCodeF.get(a.c) || []).length, cb = (byCodeF.get(b.c) || []).length;
+      if (ca !== cb) return cb - ca;
+      if (a.a !== b.a) return b.a - a.a;
+      return String(a.c).localeCompare(String(b.c));
+    });
+    var placed = [];
+    var pinR = Math.min(Math.min(vb[2], vb[3]) * 0.038, 44);
+    cands.forEach(function (m) {
+      var el = mlabelByCode[m.c];
+      var txt = el.textContent || shortRegionName(m.r, false);
+      el.setAttribute('x', m.cx); el.setAttribute('y', m.cy);
+      var dim = labelBoxSize(el, txt, fs);
+      var tw = dim[0], th = dim[1];
+      var b = m.bb || [m.cx - tw, m.cy - th, m.cx + tw, m.cy + th];
+      var exp = th * 1.7;
+      var isSel = S.region === m.c;
+      var offs = isSel
+        ? [[0, pinR * 1.34 + th * 0.75], [0, -(pinR * 1.34 + th * 0.75)], [0, 0]]
+        : [[0, 0]];
+      offs = offs.concat([[0, -1.3 * th], [0, 1.3 * th], [0, -2.6 * th], [0, 2.6 * th], [-0.6 * tw, 0], [0.6 * tw, 0], [-0.5 * tw, -1.3 * th], [0.5 * tw, 1.3 * th]]);
+      var chosen = null;
+      for (var oi = 0; oi < offs.length; oi++) {
+        var x = m.cx + offs[oi][0], y = m.cy + offs[oi][1];
+        if (x < vx0 + tw * 0.25 || x > vx1 - tw * 0.25 || y < vy0 + th * 0.25 || y > vy1 - th * 0.25) continue;
+        if (x < b[0] - exp || x > b[2] + exp || y < b[1] - exp || y > b[3] + exp) continue;
+        var bx0 = x - tw / 2, bx1 = x + tw / 2, by0 = y - th / 2, by1 = y + th / 2;
+        var hit = false;
+        for (var qi = 0; qi < placed.length; qi++) {
+          var q = placed[qi];
+          if (bx0 < q[2] && bx1 > q[0] && by0 < q[3] && by1 > q[1]) { hit = true; break; }
+        }
+        if (!hit) { chosen = [x, y, [bx0, by0, bx1, by1]]; break; }
+      }
+      if (chosen) {
+        el.setAttribute('x', chosen[0].toFixed(1));
+        el.setAttribute('y', chosen[1].toFixed(1));
+        el.classList.add('on');
+        el.classList.toggle('sel', isSel);
+        placed.push(chosen[2]);
+      } else {
+        el.classList.remove('on'); el.classList.remove('sel');
+        el.setAttribute('x', m.cx); el.setAttribute('y', m.cy);
+      }
     });
   }
   var animId = 0;
@@ -1641,14 +1760,15 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
       x1 = Math.max(x1, m.bb[2]); y1 = Math.max(y1, m.bb[3]);
     });
     if (!any) return;
-    animateTo(viewForBBox(x0, y0, x1, y1, 16, 1.2, 6.5), ms || 280);
+    // 선택한 시·도 경계에 꽉 차게 확대(여백 6 · 최대 16배) — 주변 시·도가 시야에 덜 들어와 누르기 쉽다.
+    animateTo(viewForBBox(x0, y0, x1, y1, 6, 1.2, 16), ms || 280);
   }
   function zoomToRegion(code, ms) {
     var m = MUNI[code];
     if (!m) return;
     var bw = m.bb[2] - m.bb[0], bh = m.bb[3] - m.bb[1];
     var pad = Math.max(4, (bw + bh) * 0.1);
-    animateTo(viewForBBox(m.bb[0], m.bb[1], m.bb[2], m.bb[3], pad, 1.2, 14), ms || 280);
+    animateTo(viewForBBox(m.bb[0], m.bb[1], m.bb[2], m.bb[3], pad, 1.2, 18), ms || 280);
   }
   function zoomStep(factor) {
     var kk = Math.min(Math.max(k * factor, 1), 16);
@@ -1772,6 +1892,7 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
     }
     svg.classList.toggle('searching', !!q);
     updateParami();
+    updateLabels();
   }
   function heatLevel(n) {
     var bins = curBins();
@@ -1948,7 +2069,59 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
     GEO.sido.forEach(function (s) {
       html += '<button class="schip' + (S.prov === s.c ? ' on' : '') + '" data-prov="' + s.c + '">' + esc(s.s) + '<span class="n">' + (counts[s.c] || 0) + '</span></button>';
     });
+    var prev = 0;
+    try { prev = sidoStrip.scrollLeft || 0; } catch (e) {}
     sidoStrip.innerHTML = html;
+    try { sidoStrip.scrollLeft = prev; } catch (e) {}
+    revealChip(sidoStrip, '.schip.on');
+    updateGuStrip();
+  }
+  // 칩 줄을 다시 그려도 가로 스크롤 위치가 튀지 않게 하고, 선택된 칩이 화면 밖이면 가운데로 가져온다.
+  function revealChip(strip, sel) {
+    if (!strip || !strip.querySelector) return;
+    try {
+      var on = strip.querySelector(sel);
+      if (!on) return;
+      var w = strip.clientWidth || 0, ow = on.offsetWidth || 0, ol = on.offsetLeft || 0;
+      if (!w || !ow) return;   // 레이아웃이 없는 환경(JSDOM 등)
+      if (ol < strip.scrollLeft || ol + ow > strip.scrollLeft + w) {
+        strip.scrollLeft = Math.max(0, ol - (w - ow) / 2);
+      }
+    } catch (e) {}
+  }
+
+  // 시·도를 선택하면 지도 바로 위에 그 시·도의 구장 보유 시·군·구 빠른 선택 칩을 펼친다.
+  // 예: 전체 26 · 강남 2 · 송파 3 · 영등포 2 · 마포 1 … (작은 자치구를 손가락으로 지도에서 찍기 어려울 때 톡 누르면 바로 선택)
+  function guChipName(code) {
+    var r = REG[code];
+    if (r) return shortRegionName(r.r, true);
+    if (/000$/.test(String(code))) return '기타';
+    return String(code);
+  }
+  function updateGuStrip() {
+    if (!guStrip) return;
+    if (!S.prov || !SIDO[S.prov]) { guStrip.hidden = true; guStrip.innerHTML = ''; return; }
+    var s = SIDO[S.prov];
+    var rows = [], total = 0;
+    s.codes.forEach(function (c) {
+      var n = (byCodeF.get(c) || []).length;
+      total += n;
+      if (n > 0) rows.push({ c: c, n: n, name: guChipName(c) });
+    });
+    var bk = S.prov + '000';
+    var bn = (byCodeF.get(bk) || []).length;
+    if (bn > 0) { total += bn; rows.push({ c: bk, n: bn, name: '기타' }); }
+    rows.sort(function (a, b) { return b.n - a.n || String(a.name).localeCompare(String(b.name), 'ko'); });
+    var html = '<button type="button" class="gchip' + (!S.region ? ' on' : '') + '" data-gu="">전체<span class="n">' + total + '</span></button>';
+    rows.forEach(function (r) {
+      html += '<button type="button" class="gchip' + (S.region === r.c ? ' on' : '') + '" data-gu="' + r.c + '">' + esc(r.name) + '<span class="n">' + r.n + '</span></button>';
+    });
+    var prev = 0;
+    try { prev = guStrip.scrollLeft || 0; } catch (e) {}
+    guStrip.innerHTML = html;
+    try { guStrip.scrollLeft = prev; } catch (e) {}
+    guStrip.hidden = false;
+    revealChip(guStrip, '.gchip.on');
   }
 
   // ---------- panel rendering ----------
@@ -2746,6 +2919,25 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
     openSheet();
     wxFollowRegion(code);
   }
+  // 시·군·구 빠른 선택 칩(지도 바로 위) 클릭: 지도에서 해당 구·군을 선택·확대하고 목록을 바로 연다.
+  // 같은 구를 다시 누르거나 「전체」를 누르면 선택을 풀고 시·도 전체 보기로 돌아간다.
+  function onGuClick(code) {
+    if (!S.prov) return;
+    if (!code || S.region === code) {
+      S.region = null;
+      clearSearch();
+      zoomToProv(S.prov, 280);
+      updateMap(''); updateStrip(); updateHint(); capDefault(); renderPanel();
+      return;
+    }
+    S.region = code;
+    if (!/000$/.test(code)) S.prov = provOf(code);
+    clearSearch();
+    if (MUNI[code]) zoomToRegion(code, 280); else zoomToProv(S.prov, 280);
+    updateMap(''); updateStrip(); updateHint(); capDefault(); renderPanel();
+    openSheet();
+    wxFollowRegion(code);
+  }
   function onProvClick(provCode) {
     if (!provCode) { resetView(); return; }
     if (S.prov === provCode && !S.region) {
@@ -2794,6 +2986,7 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
     } else {
       S.region = null; S.prov = null; clearSearch();
       setTab('map');
+      updateStrip();
       animateTo(VB0, 0);
     }
     if (window.scrollTo) window.scrollTo(0, 0);
@@ -5512,6 +5705,13 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
         var b = e.target.closest ? e.target.closest('[data-prov]') : null;
         if (!b) return;
         onProvClick(b.getAttribute('data-prov'));
+      });
+    }
+    if (guStrip) {
+      guStrip.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('[data-gu]') : null;
+        if (!b) return;
+        onGuClick(b.getAttribute('data-gu'));
       });
     }
     if (panel) {

@@ -995,6 +995,12 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
 .foodpop .fpop-acts{display:flex; gap:6px; margin-top:9px}
 .foodpop .fpop-acts .btn{flex:1; min-height:42px; font-size:13px}
 
+/* 첫 화면 콘텐츠 개방 + 필요할 때 로그인 게이트 */
+.pillbtn.loginbtn{background:var(--key); color:var(--on-key); font-weight:800}
+.pillbtn.loginbtn[hidden]{display:none}
+.gateclose{position:absolute; top:8px; right:8px; z-index:5; width:38px; height:38px; font-size:22px; background:var(--fill)}
+.gwhy{font-size:12px; color:var(--quiet); text-align:center; line-height:1.5; margin:-8px 4px 14px; background:var(--fill); border-radius:10px; padding:8px 10px}
+
 </style>
 </head>
 <body>
@@ -1183,8 +1189,9 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
   var DATA_MMDD = (function () { var u = String(CFG.updated || ''); return /^\d{4}-\d{2}-\d{2}$/.test(u) ? u.slice(5).replace('-', '/') : ''; })();
   // 데이터 보호: 회원용 구장(PG_DATA)·맛집(PG_FOOD)은 HTML에 평문으로 넣지 않는다.
   // PG_DATA_ENC / PG_FOOD_ENC (raw DEFLATE + XOR + Base64) 로만 싣고,
-  // 가입·프리패스 통과 시점(unlockData)에만 디코딩한다. 통과 전(LOCKED)에는
-  // 지역별 '개수 요약'(PG_SUM)만으로 지도·현황을 그린다 (구장명·주소·전화·맛집 없음).
+  // 첫 화면(지도·목록·검색·전국대회·스폰서)을 위해 앱 시작 시 unlockData()로 디코딩한다.
+  // 구장 상세·길안내·주변 맛집·내 주변·즐겨찾기/도장·공유·사업자 등록은 로그인 게이트로 안내한다.
+  // (우클릭·복사 방지 등 데이터 보호는 로그인 여부와 무관하게 그대로 동작한다)
   var DATA = IS_MEMBER ? [] : (window.PG_DATA || []);
   var TOURS = window.PG_TOURS || [];
   var FOOD = IS_MEMBER ? {} : (window.PG_FOOD || {});
@@ -1918,7 +1925,7 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
   function renderMyChips() {
     var box = $('myChips');
     if (!box) return;
-    if (!IS_MEMBER || LOCKED) { box.hidden = true; box.innerHTML = ''; return; }
+    if (!IS_MEMBER || !readMember()) { box.hidden = true; box.innerHTML = ''; return; }
     var o = myParks(), nF = 0, nV = 0;
     for (var i = 0; i < ITEMS.length; i++) {
       var x = ITEMS[i];
@@ -2468,9 +2475,9 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
   }
   function requestNearby() {
     if (S.nearBusy) return;
-    if (IS_MEMBER && LOCKED) {
-      nearMsgSet('가입하시면 내 주변 파크골프장을 거리순으로 볼 수 있어요.');
-      if (typeof openGate === 'function') openGate('intro');
+    if (IS_MEMBER && !readMember()) {
+      nearMsgSet('로그인(무료 가입)하시면 내 주변 파크골프장을 거리순으로 볼 수 있어요.');
+      needLogin({ act: { type: 'nearby' } });
       return;
     }
     var g = (typeof navigator !== 'undefined' && navigator.geolocation) ? navigator.geolocation : null;
@@ -3129,6 +3136,7 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
     if (!it) return;
     if (IS_MEMBER && !readMember()) {
       pendingIdx = idx;
+      pendingAct = null;
       openGate('intro');
       return;
     }
@@ -3417,16 +3425,14 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
       if (document.body) document.body.style.overflow = '';
       apply();
     } else {
-      // 이 기기에 회원 가입 정보가 없으면(관리자 인증만 했던 경우) 첫 가입 화면으로 간다.
-      lockMemberData();
+      // 이 기기에 회원 가입 정보가 없으면(관리자 인증만 했던 경우) → 비로그인 첫 화면(지도·목록 열람)으로 돌아간다.
       resetMemberHomeState();
       apply();
       if (document.body) document.body.style.overflow = '';
-      if (gateEl) openGate('intro');
     }
   }
   function memberFullLogout() {
-    // ② 완전 로그아웃 — 회원 정보 + 관리자 인증 모두 해제 → 미가입 첫 화면(가입 게이트)
+    // ② 완전 로그아웃 — 회원 정보 + 관리자 인증 모두 해제 → 비로그인 첫 화면(지도·목록·대회는 그대로 열람)
     if (!IS_MEMBER) return;
     try {
       localStorage.removeItem(LS_KEY);
@@ -3444,13 +3450,12 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
     var sh = $('shareModal'); if (sh && !sh.hidden) { try { closeShare(); } catch (e) {} }
     if (detailEl && !detailEl.hidden) { try { closeDetail(); } catch (e) {} }
     if (gateEl) gateEl.hidden = true;
-    lockMemberData();
+    if (LOCKED) { try { unlockData(); } catch (e) {} }   // 로그아웃 후에도 첫 화면(지도·목록)은 그대로 보인다
     resetMemberHomeState();
     updateAdminChrome();
     updateChip();
     apply();
     if (document.body) document.body.style.overflow = '';
-    if (gateEl) openGate('intro');
   }
   function openAdminAuth(why) {
     if (!IS_MEMBER) {
@@ -3470,8 +3475,6 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
     var g = $('mAdminGate'); if (!g) return;
     g.hidden = true;
     if (document.body && (!detailEl || detailEl.hidden) && (!gateEl || gateEl.hidden) && (!($('adminDash') && !$('adminDash').hidden))) document.body.style.overflow = '';
-    // ?admin=1 관리자 링크로 들어왔는데 인증하지 않고 닫은 경우 → 회원 가입 게이트로 이어지게
-    if (IS_MEMBER && !readMember() && gateEl && gateEl.hidden) { try { openGate('intro'); } catch (e2) {} }
   }
   function submitMemberAdminLogin(ev) {
     if (ev && ev.preventDefault) ev.preventDefault();
@@ -3966,6 +3969,31 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
   // ---------- membership gate (member only) ----------
   var gateEl = $('gate');
   var memberChip = $('memberChip');
+  var loginBtn = $('loginBtn');
+  // 로그인 게이트를 연 뒤 로그인에 성공하면 이어서 실행할 동작 (상세 열기·내 주변·공유·즐겨찾기 등)
+  var pendingAct = null;
+  function takePending() {
+    var p = { idx: pendingIdx, act: pendingAct };
+    pendingIdx = null; pendingAct = null;
+    return p;
+  }
+  function runPending(p) {
+    if (!p) return;
+    if (p.idx != null) { openDetail(p.idx); return; }
+    var pa = p.act; if (!pa) return;
+    if (pa.type === 'nearby') requestNearby();
+    else if (pa.type === 'share') openShare();
+    else if (pa.type === 'fav' || pa.type === 'visit') toggleMyParkIdx(pa.idx, pa.type);
+    else if (pa.type === 'biz') openBizEntry(pa.cat || '');
+    else if (pa.type === 'navi') { try { location.href = pa.href; } catch (e) {} }
+  }
+  function needLogin(pending) {
+    if (!IS_MEMBER || readMember()) return false;
+    pendingIdx = (pending && pending.idx != null) ? pending.idx : null;
+    pendingAct = (pending && pending.act) ? pending.act : null;
+    openGate('intro');
+    return true;
+  }
   var gStep1 = $('gStep1'), gStep2 = $('gStep2'), gStepBiz = $('gStepBiz');
   var gErr = $('gErr');
   var gSido = $('gSido'), gSgg = $('gSgg');
@@ -4294,11 +4322,12 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
     return null;
   }
 
-  // 필수 로그인 게이트: 회원 인증(localStorage 저장) 전에는 파크맵을 이용할 수 없다.
+  // 헤더 로그인 상태 표시 — 로그인 시 회원 칩, 비로그인 시 「로그인 / 무료 가입」 버튼을 보여준다.
   function updateChip() {
     updateBizChrome();
-    if (!memberChip) return;
     var m = readMember();
+    if (loginBtn) loginBtn.hidden = !!m;
+    if (!memberChip) return;
     if (m) {
       var bz = readBiz();
       if (m.admin) memberChip.textContent = '대표님 (관리자)';
@@ -4436,7 +4465,7 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
   function setShareMsg(t) { if (shareMsgEl) shareMsgEl.textContent = t || ''; }
   function openShare() {
     if (!shareModal) return;
-    if (IS_MEMBER && !readMember()) { openGate('intro'); return; }
+    if (needLogin({ act: { type: 'share' } })) return;
     var code = currentRefCode();
     if (!code) return;
     if (shareCodeEl) shareCodeEl.textContent = code;
@@ -4595,10 +4624,10 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
   }
   function closeGate() {
     if (!gateEl || gateEl.hidden) return;
-    // 필수 가입 게이트 — 회원 가입을 마치기 전에는 어떤 방법으로도 닫히지 않는다.
-    if (IS_MEMBER && !readMember()) return;
+    // 첫 화면은 누구나 볼 수 있으므로 게이트는 언제든 닫고 다시 둘러볼 수 있다.
     gateEl.hidden = true;
-    if (!detailEl || detailEl.hidden) document.body.style.overflow = '';
+    pendingIdx = null; pendingAct = null;
+    if ((!detailEl || detailEl.hidden) && (!shareModal || shareModal.hidden) && (!($('bizPanel') && !$('bizPanel').hidden)) && (!($('memberMenu') && !$('memberMenu').hidden))) document.body.style.overflow = '';
   }
 
   // Kakao JavaScript SDK 연동 지점.
@@ -4662,13 +4691,11 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
       ref_code: refCode,
       referred_by: referredBy
     });
+    var pend = takePending();
     closeGate();
     updateChip();
     updateHint();
-    if (pendingIdx != null) {
-      var i = pendingIdx; pendingIdx = null;
-      openDetail(i);
-    }
+    runPending(pend);
   }
 
   // ---------- 📱 기존 회원 전화번호만으로 바로 로그인 (재접속·새 기기에서 개인정보 재입력 없음) ----------
@@ -4724,22 +4751,25 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
       authPersist();
       unlockData();
       apply();
+      var pendQ = takePending();
       closeGate();
       updateChip();
       updateHint();
       currentRefCode();
       startVisitPing();
-      if (pendingIdx != null) { var i = pendingIdx; pendingIdx = null; openDetail(i); }
+      runPending(pendQ);
       showToast('✅ ' + m.name + '님, 가입 정보를 확인하고 바로 로그인했어요');
       return true;
     }
     if (bb && bb.id) {
       unlockData();
       apply();
+      var pendB = takePending();
       closeGate();
       updateChip();
       updateBizChrome();
       startVisitPing();
+      runPending(pendB);
       showToast('✅ ' + (bb.biz_name || '사업자') + ' 사장님, 바로 로그인했어요');
       return true;
     }
@@ -5403,6 +5433,7 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
   }
   function toggleMyParkIdx(idx, kind) {
     var it = ITEMS[Number(idx)]; if (!it) return;
+    if (needLogin({ act: { type: kind === 'fav' ? 'fav' : 'visit', idx: Number(idx) } })) return;
     if (kind === 'fav') setMyPark(it, 'f', !isFavPark(it)); else setMyPark(it, 'v', !isVisitedPark(it));
     refreshDetail();
     applyKeepScroll();
@@ -5448,6 +5479,7 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
       myChipsEl.addEventListener('click', function (e) {
         var b = e.target.closest ? e.target.closest('[data-my]') : null;
         if (!b) return;
+        if (needLogin(null)) return;
         var my = b.getAttribute('data-my');
         if (my === 'fav') S.favOnly = !S.favOnly;
         else if (my === 'visit') S.visitOnly = !S.visitOnly;
@@ -5569,12 +5601,25 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
     });
 
     // ✈️ 여행·투어 / 👕 단체복·판촉물 파트너 배너 → 사업자 입점·광고 신청 모달(업종 자동 선택)
+    // 비로그인이면 간편 로그인 게이트를 먼저 띄우고, 로그인 후 사업자 가입 폼(업종 미리 선택)으로 이어진다.
     document.addEventListener('click', function (e) {
       var el = (e.target && e.target.closest) ? e.target.closest('[data-bizpartner]') : null;
       if (!el) return;
       e.preventDefault();
-      if (IS_MEMBER) openBizEntry(el.getAttribute('data-bizpartner'));
+      if (!IS_MEMBER) return;
+      var cat = el.getAttribute('data-bizpartner');
+      if (needLogin({ act: { type: 'biz', cat: cat } })) return;
+      openBizEntry(cat);
     });
+
+    // 비로그인 상태에서 내비 길안내(티맵) 링크를 누르면 로그인 게이트를 먼저 띄운다.
+    document.addEventListener('click', function (e) {
+      if (!IS_MEMBER || readMember()) return;
+      var tm = (e.target && e.target.closest) ? e.target.closest('a[data-tmap]') : null;
+      if (!tm) return;
+      e.preventDefault();
+      needLogin({ act: { type: 'navi', href: tm.getAttribute('href') || '' } });
+    }, true);
 
     // 광고·제휴 탭: 온라인 입점 신청 폼
     var adf = $('adForm');
@@ -5772,8 +5817,10 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
       });
       var showGateBtn = document.querySelectorAll('[data-act="showGate"]');
       for (var g = 0; g < showGateBtn.length; g++) {
-        showGateBtn[g].addEventListener('click', function () { openGate('intro'); });
+        showGateBtn[g].addEventListener('click', function () { pendingIdx = null; pendingAct = null; openGate('intro'); });
       }
+      // 헤더 「로그인 / 무료 가입」 버튼 (비로그인 상태)
+      if (loginBtn) loginBtn.addEventListener('click', function () { pendingIdx = null; pendingAct = null; openGate('intro'); });
       // tour filter
       var tc = $('tourChips');
       if (tc) tc.addEventListener('click', function (e) {
@@ -5988,8 +6035,8 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
     function boot() {
       if (booted) return;
       booted = true;
-      // 재방문 회원·프리패스(?admin=1)는 시작 시점에 바로 데이터를 푼다. 첫 방문자는 가입 시점에 푼다.
-      if (IS_MEMBER && readMember()) unlockData();
+      // 첫 화면(지도·목록·검색·전국대회·스폰서)은 로그인 없이도 보이도록 데이터를 바로 푼다.
+      if (IS_MEMBER) unlockData();
       setupDataProtect();
       buildMap();
       renderLegend();
@@ -6013,9 +6060,7 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
         updateBizChrome();
         var wantAdmin = isAdminQuery();   // ?admin=1 관리자 링크
         if (wantAdmin && !isMemberAdmin()) openAdminAuth('admin');
-        if (!readMember()) {
-          if (!wantAdmin) openGate('intro');
-        } else {
+        if (readMember()) {
           // 초기 날씨(회원 거주 시군구 또는 서울) · 접속 하트비트
           var mm = readMember();
           if (mm && !CFG.isMini && mm.sgg) {

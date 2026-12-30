@@ -3985,7 +3985,7 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
     else if (pa.type === 'share') openShare();
     else if (pa.type === 'fav' || pa.type === 'visit') toggleMyParkIdx(pa.idx, pa.type);
     else if (pa.type === 'biz') openBizEntry(pa.cat || '');
-    else if (pa.type === 'navi') { try { location.href = pa.href; } catch (e) {} }
+    // navi: 로그인 직후 자동 이동은 하지 않는다 (미니앱 화면은 <a href> 탭만 지원 → 로그인 후 링크를 다시 누르면 열린다)
   }
   function needLogin(pending) {
     if (!IS_MEMBER || readMember()) return false;
@@ -5618,7 +5618,7 @@ window.PG_SALES_ENC="vPAIvSpqr0LJYn8yEfQpSn6J6taGUinfG3LhsGE9MgH+URjdE6DzhTHF10m
       var tm = (e.target && e.target.closest) ? e.target.closest('a[data-tmap]') : null;
       if (!tm) return;
       e.preventDefault();
-      needLogin({ act: { type: 'navi', href: tm.getAttribute('href') || '' } });
+      needLogin({ act: { type: 'navi' } });
     }, true);
 
     // 광고·제휴 탭: 온라인 입점 신청 폼

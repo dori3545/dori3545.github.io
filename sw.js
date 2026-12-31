@@ -1,5 +1,5 @@
 /* 파크맵 (PARKMAP) Service Worker — 정적 자원 캐싱 (네트워크 우선 / 캐시 폴백) */
-const CACHE = 'parkmap-v17';
+const CACHE = 'parkmap-v18';
 const AUTH_CACHE = 'parkmap-auth-v1';   // 로그인 유지 백업 캐시 — 서비스워커 업데이트 때 지우지 않는다
 const ASSETS = ['./', './index.html', './logo.png', './icon-192.png', './icon-512.png', './ahwa-logo.png', './kpga-logo.png', './parkya-logo.png', './parkya-mark.png', './parami.png', './manifest.webmanifest'];
 

@@ -1952,10 +1952,8 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkcxgTE2Mj3QyVRi9EjFvlyBMmA7XUeCfSRVb4ENSkss4l/
       if (IS_MEMBER) {
         var tail = isWide() ? '' : ' · 지역을 누르면 목록이 열려요';
         if (S.type === 'o') {
-          var nC = 0, nTot = FILTERED.length;
-          if (LOCKED) { var LT = lockTotals(); nTot = LT.o; nC = LT.oc; }
-          else FILTERED.forEach(function (x) { if (x.cert) nC++; });
-          hint.innerHTML = '야외 파크골프장 <b>' + nTot + '곳</b> · 협회 공인 ' + nC + '곳' + tail;
+          var nTot = LOCKED ? lockTotals().o : FILTERED.length;
+          hint.innerHTML = '야외 파크골프장 <b>' + nTot + '곳</b>' + tail;
         } else {
           var nScrTot = LOCKED ? lockTotals().s : FILTERED.length;
           hint.innerHTML = '스크린 파크골프장 <b>' + nScrTot + '곳</b>' + (S.brandF !== 'all' ? ' · ' + esc(S.brandF) + '만' : '') + tail;
@@ -2025,12 +2023,11 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkcxgTE2Mj3QyVRi9EjFvlyBMmA7XUeCfSRVb4ENSkss4l/
     if (IS_MEMBER) {
       var items = [];
       if (S.type === 'o') {
-        var nO = 0, nC = 0;
-        if (LOCKED) { var LO = lockTotals(); nO = LO.o; nC = LO.oc; }
-        else ITEMS.forEach(function (x) { if (x.t === 'o') { nO++; if (x.cert) nC++; } });
+        var nO = 0;
+        if (LOCKED) { var LO = lockTotals(); nO = LO.o; }
+        else ITEMS.forEach(function (x) { if (x.t === 'o') { nO++; } });
         items = [
-          ['all', '야외 전체', nO, !S.cert],
-          ['cert', '협회 공인', nC, S.cert]
+          ['all', '야외 전체', nO, true]
         ];
       } else {
         var nS = 0, bc = {};
@@ -2880,7 +2877,7 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkcxgTE2Mj3QyVRi9EjFvlyBMmA7XUeCfSRVb4ENSkss4l/
     });
     var tags;
     if (IS_MEMBER) {
-      if (S.type === 'o') tags = '<span class="tag o">파크골프장 ' + cntO + '</span><span class="tag cert">협회 공인 ' + cntCert + '</span>';
+      if (S.type === 'o') tags = '<span class="tag o">파크골프장 ' + cntO + '</span>';
       else tags = '<span class="tag s">스크린 ' + cntScr + '</span>' + (S.brandF !== 'all' ? '<span class="tag q">' + esc(S.brandF) + '</span>' : '');
     } else {
       tags = '<span class="tag s">스크린 ' + cntS + '</span><span class="tag p">판매점 ' + cntP + '</span><span class="tag q">010 번호 ' + cnt010 + '</span>';
@@ -5826,7 +5823,6 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkcxgTE2Mj3QyVRi9EjFvlyBMmA7XUeCfSRVb4ENSkss4l/
         if (IS_MEMBER) {
           if (f === 'more') { S.brandsAll = !S.brandsAll; updateChips(); return; }
           if (f === 'all') { S.cert = false; S.brandF = 'all'; }
-          else if (f === 'cert') { S.cert = !S.cert; }
           else if (f.indexOf('b:') === 0) {
             var bn = SCR_BRANDS[Number(f.slice(2))] || '';
             S.brandF = (S.brandF === bn) ? 'all' : bn;

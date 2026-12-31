@@ -1387,6 +1387,26 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
 .seoguide-body{margin-top:10px}
 
 </style>
+<style id="sharePopCss">
+/* ---------- 🎉 공유 팝업 (parkmap-v18) ---------- */
+.sharepop .share-sheet{padding-bottom:calc(8px + env(safe-area-inset-bottom)); animation:shpUp .22s ease-out}
+@keyframes shpUp{from{transform:translateY(26px); opacity:.4} to{transform:none; opacity:1}}
+@media (prefers-reduced-motion:reduce){.sharepop .share-sheet{animation:none}}
+.sharepop .shphead{align-items:center; padding:16px 14px 6px 16px}
+.sharepop .shpmascot{width:52px; height:52px; object-fit:contain; flex:0 0 auto; filter:drop-shadow(0 4px 8px rgb(15 23 42 / .16))}
+.sharepop .shead h2{font-size:18.5px; font-weight:800; letter-spacing:-.02em; line-height:1.32}
+.sharepop .shbody{padding:4px 16px 14px}
+.sharepop .shpdesc{font-size:14.5px; line-height:1.62; color:var(--quiet)}
+.sharepop .shpdesc b{color:var(--text); font-weight:800}
+.sharepop .shplink{margin:12px 0 14px; padding:12px 14px; border-radius:12px; background:var(--spon-tint,#F0FDF4); border:1px dashed #86EFAC; color:#166534; font-size:15px; font-weight:800; text-align:center; letter-spacing:.01em}
+.sharepop .shpacts{display:grid; gap:8px}
+.sharepop .shpacts .btn{min-height:52px; font-size:15.5px}
+.sharepop .shpacts .btn.primary{background:var(--key); color:var(--on-key)}
+.sharepop .shpfoot{display:flex; align-items:center; justify-content:center; gap:4px; margin-top:10px}
+.sharepop .shpfoot .btn{background:none; color:var(--quiet); font-size:13px; font-weight:600; min-height:40px; text-decoration:underline; text-underline-offset:2px}
+.sharepop .shpdot{color:var(--faint)}
+.toast.shptoast{top:calc(16px + env(safe-area-inset-top)); bottom:auto; z-index:130; background:rgb(22 163 74 / .96); font-size:14px; padding:12px 18px}
+</style>
 </head>
 <body>
 <header class="appbar">
@@ -1996,6 +2016,31 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
         <button type="submit" class="btn primary wide" id="bpSubmit">내 업체 등록 · 광고 신청 접수</button>
         <button type="button" class="btn wide" id="bpLater" style="margin-top:6px">나중에 등록하기 (닫기)</button>
       </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 🎉 파크맵 공유 팝업 (parkmap-v18 · 고대흥님 계정 제외) ============ -->
+<div id="sharePop" class="modal sharepop" hidden>
+  <div class="mback" data-spclose></div>
+  <div class="sheet narrow share-sheet" role="dialog" aria-modal="true" aria-labelledby="spTitle" aria-describedby="spDesc">
+    <div class="shead shphead">
+      <img class="shpmascot" src="parami.png" alt="" width="52" height="52">
+      <h2 id="spTitle">🎉 파크맵을 주변에 공유해 주세요!</h2>
+      <button class="iconbtn" type="button" data-spclose aria-label="닫기">×</button>
+    </div>
+    <div class="sbody shbody">
+      <p class="shpdesc" id="spDesc">대한민국 대표 파크골프 플랫폼 <b>'파크맵'</b>을 동호회·지인분들께 소개해 주세요. 링크만 공유하시면 별도 설치 없이 바로 전국 구장·스크린·대회 정보를 볼 수 있어요!</p>
+      <div class="shplink" aria-label="공유 주소">🔗 https://parkmap.co.kr</div>
+      <div class="shpacts">
+        <button class="btn primary wide" type="button" id="spCopy">📋 링크 복사하기</button>
+        <button class="btn wide" type="button" id="spShare">📤 공유하기</button>
+      </div>
+      <div class="shpfoot">
+        <button class="btn sm" type="button" id="spToday">오늘 하루 보지 않기</button>
+        <span class="shpdot" aria-hidden="true">·</span>
+        <button class="btn sm" type="button" id="spClose">닫기</button>
+      </div>
     </div>
   </div>
 </div>
@@ -2822,10 +2867,8 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
       if (IS_MEMBER) {
         var tail = isWide() ? '' : ' · 지역을 누르면 목록이 열려요';
         if (S.type === 'o') {
-          var nC = 0, nTot = FILTERED.length;
-          if (LOCKED) { var LT = lockTotals(); nTot = LT.o; nC = LT.oc; }
-          else FILTERED.forEach(function (x) { if (x.cert) nC++; });
-          hint.innerHTML = '야외 파크골프장 <b>' + nTot + '곳</b> · 협회 공인 ' + nC + '곳' + tail;
+          var nTot = LOCKED ? lockTotals().o : FILTERED.length;
+          hint.innerHTML = '야외 파크골프장 <b>' + nTot + '곳</b>' + tail;
         } else {
           var nScrTot = LOCKED ? lockTotals().s : FILTERED.length;
           hint.innerHTML = '스크린 파크골프장 <b>' + nScrTot + '곳</b>' + (S.brandF !== 'all' ? ' · ' + esc(S.brandF) + '만' : '') + tail;
@@ -2895,12 +2938,11 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     if (IS_MEMBER) {
       var items = [];
       if (S.type === 'o') {
-        var nO = 0, nC = 0;
-        if (LOCKED) { var LO = lockTotals(); nO = LO.o; nC = LO.oc; }
-        else ITEMS.forEach(function (x) { if (x.t === 'o') { nO++; if (x.cert) nC++; } });
+        var nO = 0;
+        if (LOCKED) { var LO = lockTotals(); nO = LO.o; }
+        else ITEMS.forEach(function (x) { if (x.t === 'o') { nO++; } });
         items = [
-          ['all', '야외 전체', nO, !S.cert],
-          ['cert', '협회 공인', nC, S.cert]
+          ['all', '야외 전체', nO, true]
         ];
       } else {
         var nS = 0, bc = {};
@@ -3768,7 +3810,7 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     });
     var tags;
     if (IS_MEMBER) {
-      if (S.type === 'o') tags = '<span class="tag o">파크골프장 ' + cntO + '</span><span class="tag cert">협회 공인 ' + cntCert + '</span>';
+      if (S.type === 'o') tags = '<span class="tag o">파크골프장 ' + cntO + '</span>';
       else tags = '<span class="tag s">스크린 ' + cntScr + '</span>' + (S.brandF !== 'all' ? '<span class="tag q">' + esc(S.brandF) + '</span>' : '');
     } else {
       tags = '<span class="tag s">스크린 ' + cntS + '</span><span class="tag p">판매점 ' + cntP + '</span><span class="tag q">010 번호 ' + cnt010 + '</span>';
@@ -6859,7 +6901,6 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
         if (IS_MEMBER) {
           if (f === 'more') { S.brandsAll = !S.brandsAll; updateChips(); return; }
           if (f === 'all') { S.cert = false; S.brandF = 'all'; }
-          else if (f === 'cert') { S.cert = !S.cert; }
           else if (f.indexOf('b:') === 0) {
             var bn = SCR_BRANDS[Number(f.slice(2))] || '';
             S.brandF = (S.brandF === bn) ? 'all' : bn;
@@ -7511,6 +7552,159 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
   else init();
 })();
 
+</script>
+<script>
+/* 🎉 파크맵 공유 팝업 (parkmap-v18) — 로그인 회원이 '고대흥'(010-4514-7866)이면 표시하지 않음 · 하루 숨기기 지원 */
+(function () {
+  var SHARE_URL = 'https://parkmap.co.kr';
+  var SHARE_TITLE = '파크맵 (PARKMAP) — 전국 파크골프장 · 스크린파크골프장 지도';
+  var SHARE_INTRO = "대한민국 대표 파크골프 플랫폼 '파크맵' — 전국 파크골프장·스크린·대회 정보를 한눈에 볼 수 있어요!";
+  var SHARE_TEXT = SHARE_INTRO + ' 👉 ' + SHARE_URL;
+  var HIDE_KEY = 'parkmap_share_popup_hide_v1';
+  var MEMBER_KEY = 'parkmap_member_v1';
+  var DELAY_MS = 1800, RETRY_MS = 1500, MAX_RETRY = 12;
+  var EXCL_NAME = '고대흥', EXCL_PHONE = '01045147866';
+
+  function digits(s) { return String(s == null ? '' : s).replace(/[^0-9]/g, ''); }
+  function normPhone(s) {
+    var d = digits(s);
+    if (d.length === 12 && d.indexOf('82') === 0) d = '0' + d.slice(2);
+    return d;
+  }
+  function isExcludedMember() {
+    try {
+      var raw = localStorage.getItem(MEMBER_KEY);
+      if (!raw) return false;
+      var m = JSON.parse(raw);
+      if (!m || typeof m !== 'object') return false;
+      if (String(m.name || '').replace(/\s+/g, '').indexOf(EXCL_NAME) >= 0) return true;
+      if (normPhone(m.phone) === EXCL_PHONE) return true;
+    } catch (e) {}
+    return false;
+  }
+  function todayStr() {
+    var d = new Date(), m = d.getMonth() + 1, dd = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd;
+  }
+  function hiddenToday() { try { return localStorage.getItem(HIDE_KEY) === todayStr(); } catch (e) { return false; } }
+  function isBot() {
+    var ua = navigator.userAgent || '';
+    return /Googlebot|bingbot|Yeti|Daumoa|NaverBot|Slurp|DuckDuckBot|Applebot|facebookexternalhit|Twitterbot|kakaotalk-scrap|GPTBot|ClaudeBot|CCBot|AhrefsBot|SemrushBot/i.test(ua);
+  }
+  function otherModalOpen() {
+    var ms = document.querySelectorAll('.modal:not([hidden])');
+    for (var i = 0; i < ms.length; i++) { if (ms[i].id !== 'sharePop') return true; }
+    return false;
+  }
+
+  var toastEl = null, toastTimer = null;
+  function toast(msg) {
+    try {
+      if (!toastEl) {
+        toastEl = document.createElement('div');
+        toastEl.className = 'toast shptoast';
+        toastEl.setAttribute('role', 'status');
+        toastEl.setAttribute('aria-live', 'polite');
+        document.body.appendChild(toastEl);
+      }
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { if (toastEl) toastEl.classList.remove('show'); }, 2600);
+    } catch (e) {}
+  }
+  function legacyCopy(t) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = t; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.left = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select(); try { ta.setSelectionRange(0, t.length); } catch (e2) {}
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e3) {}
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyText(t) {
+    return new Promise(function (resolve) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(function () { resolve(true); }, function () { resolve(legacyCopy(t)); });
+      } else resolve(legacyCopy(t));
+    });
+  }
+
+  function initSharePop() {
+    var pop = document.getElementById('sharePop');
+    if (!pop || pop.getAttribute('data-init') === '1') return;
+    pop.setAttribute('data-init', '1');
+    var btnCopy = document.getElementById('spCopy');
+    var btnShare = document.getElementById('spShare');
+    var btnToday = document.getElementById('spToday');
+    var btnClose = document.getElementById('spClose');
+    var copyTimer = null;
+
+    function close() { pop.hidden = true; }
+    function flashCopied(label) {
+      if (!btnCopy) return;
+      var old = btnCopy.getAttribute('data-label') || btnCopy.textContent;
+      btnCopy.setAttribute('data-label', old);
+      btnCopy.textContent = label;
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () { btnCopy.textContent = old; }, 2000);
+    }
+    function doCopy(msg) {
+      copyText(SHARE_TEXT).then(function (ok) {
+        if (ok) { flashCopied('✅ 복사 완료!'); toast(msg || '링크가 복사됐어요. 붙여넣어 공유해 주세요!'); }
+        else toast('복사하지 못했어요. 주소를 길게 눌러 직접 복사해 주세요.');
+      });
+    }
+
+    pop.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-spclose]')) close();
+    });
+    if (btnClose) btnClose.addEventListener('click', close);
+    if (btnCopy) btnCopy.addEventListener('click', function () { doCopy('링크가 복사됐어요. 붙여넣어 공유해 주세요!'); });
+    if (btnShare) btnShare.addEventListener('click', function () {
+      if (navigator.share) {
+        try {
+          var p = navigator.share({ title: SHARE_TITLE, text: SHARE_INTRO, url: SHARE_URL });
+          if (p && p.catch) p.catch(function (err) { if (err && err.name === 'AbortError') return; doCopy('링크를 복사했어요. 붙여넣어 공유해 주세요!'); });
+        } catch (e) { doCopy('링크를 복사했어요. 붙여넣어 공유해 주세요!'); }
+      } else {
+        doCopy('공유 기능을 지원하지 않는 기기라 링크를 복사했어요. 붙여넣어 공유해 주세요!');
+      }
+    });
+    if (btnToday) btnToday.addEventListener('click', function () {
+      try { localStorage.setItem(HIDE_KEY, todayStr()); } catch (e) {}
+      close(); toast('오늘 하루 동안은 다시 띄우지 않을게요.');
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) close(); });
+
+    var tries = 0;
+    function tryShow() {
+      if (pop.hidden === false) return;
+      if (isExcludedMember() || hiddenToday()) return;
+      if (otherModalOpen() && tries < MAX_RETRY) { tries++; setTimeout(tryShow, RETRY_MS); return; }
+      if (otherModalOpen()) return;
+      if (isExcludedMember() || hiddenToday()) return;
+      pop.hidden = false;
+    }
+    setTimeout(tryShow, DELAY_MS);
+  }
+
+  function boot() {
+    try {
+      if (window.PG_CFG && window.PG_CFG.isMini) return;
+      if (isBot()) return;
+      var q = location.search || '';
+      if (/[?&]admin=1(&|$)/.test(q)) return;
+      if (hiddenToday() || isExcludedMember()) return;
+      initSharePop();
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
 </script>
 </body>
 </html>

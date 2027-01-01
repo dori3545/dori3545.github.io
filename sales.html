@@ -5701,6 +5701,7 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
       apply();
       if (!pane) closeSheet();
       if (name === 'score' && ts) { try { scRender(); } catch (e) {} }
+      else if (name !== 'score') { try { scWalkLeaveTab(); } catch (e) {} }
     } else {
       ['map', 'tours', 'ads'].forEach(function (t) {
         var el = $('tab-' + t);
@@ -6436,6 +6437,16 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
     openHist: null, confirmNew: false, confirmDel: null, shareText: '',
     form: null, armedTimer: null, delTimer: null
   };
+  // 🚶 걷기 기록 (parkmap-v21) — 화면 켜진 동안 DeviceMotionEvent 로 걸음 누적 · 직접 입력 보정
+  var SC_WALK_KM_PER_STEP = 0.0007;   // 걸음당 추정 거리(km) ≈ 0.7m
+  var SC_WALK_MAX = 100000;           // 최대 걸음수 (0 ~ 100,000)
+  var SC_WALK_COOLDOWN = 320;         // ms — 한 걸음으로 세는 최소 간격
+  var SC_WALK_PEAK_G = 11.4;          // 중력 포함 가속도 크기(m/s²) 피크 임계값 (정지 시 ~9.8)
+  var SC_WALK_PEAK_NG = 1.6;          // 중력 없는 acceleration 만 올 때 피크 임계값
+  var SC_WALK_UI_MS = 400;            // 걸음 누적 시 저장·화면 갱신 최소 간격
+  var SC_WALK_PROBE_MS = 2500;        // 시작 후 이 시간 동안 센서 이벤트가 없으면 미지원으로 안내
+  var SC_WALK_NO_MSG = "이 기기에서는 자동 측정이 어려워요 · '직접 입력'을 이용해 주세요";
+  var scWalk = { listening: false, handler: null, lastStepAt: 0, lastUiAt: 0, flushTimer: null, probeTimer: null, tickTimer: null, seen: false };
 
   function scEl(id) { return document.getElementById(id); }
   function scLsGet(key) { try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
@@ -6464,6 +6475,55 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
     return out;
   }
   function scNumOrNull(v) { return (typeof v === 'number' && isFinite(v) && v >= 1) ? Math.round(v) : null; }
+  // ---------- 🚶 걷기 기록: 값 정리·표시 도우미 ----------
+  //  walk: { startedAt, steps, manual, tracking } — 기존 저장 라운드(walk 없음)도 안전한 기본값으로 보정
+  //  tracking 은 화면이 열려 있는 동안만 유효하므로 불러올 때는 항상 false 로 시작한다.
+  function scWalkNorm(w, startedAt) {
+    var out = { startedAt: Number(startedAt) || Date.now(), steps: 0, manual: false, tracking: false };
+    if (w && typeof w === 'object') {
+      var ws = Number(w.startedAt);
+      if (isFinite(ws) && ws > 0) out.startedAt = ws;
+      var st = Number(w.steps);
+      if (isFinite(st) && st > 0) out.steps = Math.min(SC_WALK_MAX, Math.floor(st));
+      out.manual = !!w.manual;
+    }
+    return out;
+  }
+  function scWalkComma(n) {
+    var v = Math.max(0, Math.floor(Number(n) || 0));
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function scWalkDistKm(steps) { return Math.max(0, Number(steps) || 0) * SC_WALK_KM_PER_STEP; }
+  function scWalkDistText(steps) { return (Math.round(scWalkDistKm(steps) * 10) / 10).toFixed(1) + 'km'; }
+  function scWalkDurMs(round) {
+    var w = round && round.walk; if (!w) return 0;
+    var start = Number(w.startedAt) || 0; if (!(start > 0)) return 0;
+    var end = (round.endedAt > 0) ? Number(round.endedAt) : Date.now();
+    var d = end - start;
+    return d > 0 ? d : 0;
+  }
+  function scWalkDurText(ms) {
+    var mins = Math.floor((Number(ms) || 0) / 60000);
+    if (mins < 1) return '0분';
+    if (mins < 60) return mins + '분';
+    var h = Math.floor(mins / 60), m = mins % 60;
+    return h + '시간' + (m ? ' ' + m + '분' : '');
+  }
+  function scWalkSummary(round) {
+    var w = round && round.walk; if (!w || !(w.steps > 0)) return '';
+    return '🚶 ' + scWalkComma(w.steps) + '보 · ' + scWalkDistText(w.steps) + ' · ' + scWalkDurText(scWalkDurMs(round));
+  }
+  function scWalkShareLine(round) {
+    var w = round && round.walk; if (!w || !(w.steps > 0)) return '';
+    return '🚶 걷기: ' + scWalkComma(w.steps) + '보 (약 ' + scWalkDistText(w.steps) + ')';
+  }
+  function scWalkParseSteps(raw) {
+    var s = String(raw == null ? '' : raw).replace(/[,\s]/g, '');
+    if (!/^\d{1,6}$/.test(s)) return null;
+    var n = Number(s);
+    if (!isFinite(n) || Math.floor(n) !== n || n < 0 || n > SC_WALK_MAX) return null;
+    return n;
+  }
   function scValidateRound(r) {
     if (!r || typeof r !== 'object') return null;
     var holes = Number(r.holes);
@@ -6485,12 +6545,14 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
     }
     var players = r.players.map(function (n, k) { return String(n == null ? '' : n).trim() || ('플레이어' + (k + 1)); });
     var cur = Number(r.cur); if (!(cur >= 0 && cur < holes)) cur = 0;
+    var startedAt = Number(r.startedAt) || Date.now();
     return {
       v: 1, id: String(r.id || ''), venue: String(r.venue || '').trim() || '파크골프장',
       venueType: (r.venueType === 'o' || r.venueType === 's') ? r.venueType : 'c',
       date: /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || '')) ? String(r.date) : scTodayStr(),
       holes: holes, players: players, pars: pars, scores: scores, cur: cur,
-      startedAt: Number(r.startedAt) || Date.now(), endedAt: Number(r.endedAt) || 0
+      startedAt: startedAt, endedAt: Number(r.endedAt) || 0,
+      walk: scWalkNorm(r.walk, startedAt)
     };
   }
   function scBuildRound(form) {
@@ -6592,8 +6654,184 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
       lines.push((pre ? pre + ' ' : '') + rkTxt + ' ' + r.name + ' ' + r.total + '타 (' + scDiffAscii(r.diff) + ')');
     });
     st.rows.forEach(function (r) { if (r.rank == null) lines.push('– ' + r.name + ' 기록 전'); });
+    var walkLine = scWalkShareLine(round);
+    if (walkLine) lines.push(walkLine);
     lines.push('파크맵에서 무료로 기록: ' + SC_SHARE_URL);
     return lines.join('\n');
+  }
+
+  // ---------- 🚶 걷기 기록: 모션 센서 측정 · 직접 입력 보정 (parkmap-v21) ----------
+  function scWalkCtor() {
+    try {
+      if (typeof DeviceMotionEvent !== 'undefined') return DeviceMotionEvent;
+      if (typeof window !== 'undefined' && window.DeviceMotionEvent) return window.DeviceMotionEvent;
+    } catch (e) {}
+    return null;
+  }
+  function scWalkDetach() {
+    if (scWalk.handler) { try { window.removeEventListener('devicemotion', scWalk.handler); } catch (e) {} }
+    scWalk.listening = false;
+    if (scWalk.probeTimer) { clearTimeout(scWalk.probeTimer); scWalk.probeTimer = null; }
+    if (scWalk.flushTimer) { clearTimeout(scWalk.flushTimer); scWalk.flushTimer = null; }
+  }
+  function scWalkFallback() {
+    scWalkDetach();
+    var r = scState.round;
+    if (r && r.walk) r.walk.tracking = false;
+    try { scSaveActive(); } catch (e) {}
+    try { scRenderWalk(); } catch (e) {}
+    showToast(SC_WALK_NO_MSG);
+  }
+  function scWalkBegin() {
+    var r = scState.round; if (!r) return;
+    if (!r.walk) r.walk = scWalkNorm(null, r.startedAt);
+    r.walk.tracking = true;
+    scWalk.seen = false; scWalk.lastStepAt = 0; scWalk.lastUiAt = 0;
+    if (!scWalk.handler) scWalk.handler = function (ev) { scWalkOnMotion(ev); };
+    try { window.addEventListener('devicemotion', scWalk.handler); } catch (e) {}
+    scWalk.listening = true;
+    if (scWalk.probeTimer) clearTimeout(scWalk.probeTimer);
+    // 데스크톱처럼 DeviceMotionEvent 는 있지만 센서 이벤트가 오지 않는 기기 — 잠시 기다렸다가 친절히 안내
+    scWalk.probeTimer = setTimeout(function () {
+      scWalk.probeTimer = null;
+      if (scWalk.listening && !scWalk.seen) scWalkFallback();
+    }, SC_WALK_PROBE_MS);
+    scSaveActive();
+    scRenderWalk();
+    showToast('🚶 걷기 측정을 시작했어요 · 화면이 켜져 있는 동안 걸음을 세요');
+  }
+  function scWalkRequestStart() {
+    var r = scState.round; if (!r) return;
+    if (!r.walk) r.walk = scWalkNorm(null, r.startedAt);
+    var C = scWalkCtor();
+    if (!C || typeof window === 'undefined' || typeof window.addEventListener !== 'function') { scWalkFallback(); return; }
+    // iOS 13+ Safari — 사용자 제스처(클릭) 안에서 권한 요청
+    if (typeof C.requestPermission === 'function') {
+      var p;
+      try { p = C.requestPermission(); } catch (e) { scWalkFallback(); return; }
+      if (p && typeof p.then === 'function') {
+        p.then(function (res) { if (res === 'granted') scWalkBegin(); else scWalkFallback(); }, function () { scWalkFallback(); });
+      } else if (p === 'granted') scWalkBegin(); else scWalkFallback();
+      return;
+    }
+    scWalkBegin();
+  }
+  function scWalkStop(silent) {
+    var r = scState.round;
+    var was = scWalk.listening || !!(r && r.walk && r.walk.tracking);
+    scWalkDetach();
+    if (r && r.walk) r.walk.tracking = false;
+    try { scSaveActive(); } catch (e) {}
+    try { scRenderWalk(); } catch (e) {}
+    if (!silent && was) showToast('🚶 걷기 측정을 멈췄어요' + ((r && r.walk && r.walk.steps > 0) ? ' · 지금까지 ' + scWalkComma(r.walk.steps) + '보' : ''));
+  }
+  function scWalkToggle() {
+    var r = scState.round; if (!r) return;
+    if (!r.walk) r.walk = scWalkNorm(null, r.startedAt);
+    if (r.walk.tracking) scWalkStop(false);
+    else scWalkRequestStart();
+  }
+  function scWalkOnMotion(ev) {
+    var r = scState.round;
+    if (!r || !r.walk || !r.walk.tracking || !scWalk.listening) return;
+    if (!ev) return;
+    scWalk.seen = true;
+    if (scWalk.probeTimer) { clearTimeout(scWalk.probeTimer); scWalk.probeTimer = null; }
+    var acc = ev.accelerationIncludingGravity || ev.acceleration;
+    if (!acc) return;
+    var x = Number(acc.x) || 0, y = Number(acc.y) || 0, z = Number(acc.z) || 0;
+    var mag = Math.sqrt(x * x + y * y + z * z);
+    var peak = ev.accelerationIncludingGravity ? SC_WALK_PEAK_G : SC_WALK_PEAK_NG;
+    var now = Date.now();
+    if (mag >= peak && (now - scWalk.lastStepAt) >= SC_WALK_COOLDOWN) {
+      scWalk.lastStepAt = now;
+      if (r.walk.steps < SC_WALK_MAX) r.walk.steps += 1;
+      scWalkQueueUi(now);
+    }
+  }
+  function scWalkQueueUi(now) {
+    if (now - scWalk.lastUiAt >= SC_WALK_UI_MS) {
+      scWalkFlush(now);
+    } else if (!scWalk.flushTimer) {
+      var wait = Math.max(40, SC_WALK_UI_MS - (now - scWalk.lastUiAt));
+      scWalk.flushTimer = setTimeout(function () { scWalk.flushTimer = null; scWalkFlush(Date.now()); }, wait);
+    }
+  }
+  function scWalkFlush(now) {
+    if (scWalk.flushTimer) { clearTimeout(scWalk.flushTimer); scWalk.flushTimer = null; }
+    scWalk.lastUiAt = (typeof now === 'number') ? now : Date.now();
+    try { scSaveActive(); } catch (e) {}
+    try { scRenderWalk(); } catch (e) {}
+  }
+  function scRenderWalk() {
+    var bar = scEl('scWalkBar'); if (!bar) return;
+    var r = scState.round;
+    var w = (r && r.walk) ? r.walk : null;
+    var steps = w ? w.steps : 0;
+    var tracking = !!(w && w.tracking && scWalk.listening);
+    var el;
+    bar.classList.toggle('on', tracking);
+    if ((el = scEl('scWalkSteps'))) el.textContent = scWalkComma(steps) + '보';
+    if ((el = scEl('scWalkDist'))) el.textContent = scWalkDistText(steps);
+    if ((el = scEl('scWalkTime'))) el.textContent = scWalkDurText(r ? scWalkDurMs(r) : 0);
+    if ((el = scEl('scWalkManualBadge'))) el.hidden = !(w && w.manual);
+    if ((el = scEl('scWalkLive'))) el.hidden = !tracking;
+    var tb = scEl('scWalkToggleBtn');
+    if (tb) {
+      tb.textContent = tracking ? '측정 끄기' : '측정 켜기';
+      tb.setAttribute('aria-pressed', tracking ? 'true' : 'false');
+      tb.classList.toggle('on', tracking);
+    }
+  }
+  function scWalkOpenEdit() {
+    var r = scState.round; if (!r) return;
+    if (!r.walk) r.walk = scWalkNorm(null, r.startedAt);
+    var box = scEl('scWalkEdit'); if (!box) return;
+    var inp = scEl('scWalkInput');
+    if (inp) inp.value = r.walk.steps > 0 ? String(r.walk.steps) : '';
+    var er = scEl('scWalkEditErr'); if (er) { er.hidden = true; er.textContent = ''; }
+    box.hidden = false;
+    try { if (inp) { inp.focus(); if (inp.select) inp.select(); } } catch (e) {}
+  }
+  function scWalkCloseEdit() {
+    var box = scEl('scWalkEdit'); if (box) box.hidden = true;
+    var er = scEl('scWalkEditErr'); if (er) { er.hidden = true; er.textContent = ''; }
+  }
+  function scWalkSaveManual() {
+    var r = scState.round; if (!r) return;
+    var inp = scEl('scWalkInput');
+    var n = scWalkParseSteps(inp ? inp.value : '');
+    var er = scEl('scWalkEditErr');
+    if (n === null) {
+      var msg = '0 ~ 100,000 사이의 숫자만 입력해 주세요';
+      if (er) { er.textContent = msg; er.hidden = false; }
+      showToast(msg);
+      return;
+    }
+    if (!r.walk) r.walk = scWalkNorm(null, r.startedAt);
+    r.walk.steps = n;
+    r.walk.manual = true;
+    scSaveActive();
+    scWalkCloseEdit();
+    scRenderWalk();
+    showToast('🚶 ' + scWalkComma(n) + '보로 보정했어요 · 약 ' + scWalkDistText(n));
+  }
+  function scWalkTickEnsure() {
+    var r = scState.round;
+    if (!r) { scWalkTickStop(); return; }
+    if (typeof setInterval === 'function' && !scWalk.tickTimer) {
+      scWalk.tickTimer = setInterval(function () {
+        if (scState.round && scView() === 'play') { try { scRenderWalk(); } catch (e) {} }
+      }, 30000);
+    }
+  }
+  function scWalkTickStop() {
+    if (scWalk.tickTimer) { clearInterval(scWalk.tickTimer); scWalk.tickTimer = null; }
+  }
+  function scWalkLeaveTab() {
+    var r = scState.round;
+    if (scWalk.listening || (r && r.walk && r.walk.tracking)) scWalkStop(true);
+    scWalkTickStop();
   }
 
   // ---------- 스코어카드: 화면 ----------
@@ -6794,6 +7032,8 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
                             parPreset: f.parPreset, players: f.players });
     if (!r) { msg = '라운드 설정을 확인해 주세요.'; if (err) { err.textContent = msg; err.hidden = false; } showToast(msg); return; }
     r.cur = 0;
+    scWalkDetach();
+    scWalkTickStop();
     scState.round = r; scState.hole = 0; scState.confirmNew = false; scState.confirmDel = null;
     clearTimeout(scState.armedTimer);
     scSaveActive();
@@ -6848,6 +7088,8 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
       }).join('');
     }
     var toT = scEl('scToTableBtn'); if (toT) toT.textContent = '📊 전체 스코어표 · 순위 · 공유 →';
+    scRenderWalk();
+    scWalkTickEnsure();
   }
   function scAdjust(pi, delta) {
     var r = scState.round; if (!r) return;
@@ -6979,6 +7221,12 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
     scState.shareText = shareTxt;
     var box = scEl('scShareBox'); if (box) box.value = shareTxt;
     var endBtn = scEl('scEndBtn'); if (endBtn) { endBtn.disabled = false; endBtn.textContent = '🏁 라운드 종료·저장'; }
+    var wsum = scEl('scTableWalk');
+    if (wsum) {
+      var wtxt = scWalkSummary(r);
+      wsum.innerHTML = wtxt ? (esc(wtxt) + (r.walk && r.walk.manual ? ' <span class="scwalk-manual">직접 입력</span>' : '')) : '';
+      wsum.hidden = !wtxt;
+    }
   }
   function scCopyShareText(text, failedShare) {
     return copyShareLink(text).then(function (okc) {
@@ -7007,6 +7255,9 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
   }
   function scEndRound() {
     var r = scState.round; if (!r) return;
+    scWalkDetach();
+    scWalkTickStop();
+    if (r.walk) r.walk.tracking = false;
     r.endedAt = Date.now();
     var id = r.id || scNewId();
     r.id = id;
@@ -7049,6 +7300,7 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
       var open = scState.openHist === r.id;
       var top = st.ranked.length ? ('1위 ' + st.ranked[0].name + ' ' + st.ranked[0].total + '타 (' + scDiffText(st.ranked[0].diff) + ')') : '기록 없음';
       var dtxt = r.endedAt ? (new Date(r.endedAt).toLocaleDateString('ko-KR')) : r.date;
+      var wsum = scWalkSummary(r);
       var detail = '';
       if (open) {
         detail = '<div class="schdetail">' + scRankingHTML(r, true) + scTableHTML(r) +
@@ -7061,7 +7313,8 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
       }
       return '<article class="schitem' + (open ? ' open' : '') + '" data-schid="' + esc(r.id) + '">' +
         '<button type="button" class="schitembtn" data-schopen="' + esc(r.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
-          '<span class="schitemmain"><b>🏁 ' + esc(r.venue) + ' · ' + esc(r.date) + '</b><span>' + esc(scCourseLayout(r.holes)) + ' · ' + esc(dtxt) + ' · ' + esc(top) + '</span></span>' +
+          '<span class="schitemmain"><b>🏁 ' + esc(r.venue) + ' · ' + esc(r.date) + '</b><span>' + esc(scCourseLayout(r.holes)) + ' · ' + esc(dtxt) + ' · ' + esc(top) + '</span>' +
+            (wsum ? '<span class="schwalk">' + esc(wsum) + '</span>' : '') + '</span>' +
           '<span class="schitemgo" aria-hidden="true">›</span>' +
         '</button>' + detail + '</article>';
     }).join('') + '</div>';
@@ -7154,6 +7407,10 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
         return;
       }
       if (t.closest('#scToTableBtn') || t.closest('#scBackPlayBtn')) { scSetView(t.closest('#scBackPlayBtn') ? 'play' : 'table'); return; }
+      if (t.closest('#scWalkToggleBtn')) { scWalkToggle(); return; }
+      if (t.closest('#scWalkManualBtn')) { scWalkOpenEdit(); return; }
+      if (t.closest('#scWalkSaveBtn')) { scWalkSaveManual(); return; }
+      if (t.closest('#scWalkCancelBtn')) { scWalkCloseEdit(); return; }
       if (t.closest('#scShareBtn')) { scShareRound(scState.round); return; }
       if (t.closest('#scEndBtn')) { scEndRound(); return; }
       if ((b = t.closest('[data-schopen]'))) {
@@ -7194,6 +7451,10 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
         return;
       }
       if (t.id === 'scDate') { scState.form.date = t.value; return; }
+      if (t.id === 'scWalkInput') {
+        var wer = scEl('scWalkEditErr'); if (wer) { wer.hidden = true; wer.textContent = ''; }
+        return;
+      }
       if (t.getAttribute && t.getAttribute('data-scpname') != null) {
         var i = Number(t.getAttribute('data-scpname'));
         if (i >= 0 && i < scState.form.players.length) scState.form.players[i] = t.value;
@@ -7202,6 +7463,11 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
     root.addEventListener('change', function (e) {
       var t = e.target; if (!t) return;
       if (t.id === 'scDate') scState.form.date = t.value;
+    });
+    root.addEventListener('keydown', function (e) {
+      var t = e.target; if (!t || t.id !== 'scWalkInput') return;
+      if (e.key === 'Enter') { e.preventDefault(); scWalkSaveManual(); }
+      else if (e.key === 'Escape') { e.preventDefault(); scWalkCloseEdit(); }
     });
     root.addEventListener('focusin', function (e) {
       var t = e.target;
@@ -7222,6 +7488,8 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
         formatShare: scFormatShare, recordedHoles: scRecordedHoles,
         loadActive: scLoadActive, loadHistory: scLoadHistory,
         selectVenue: scSelectVenue, holeFit: scHoleFit,
+        walkSummary: scWalkSummary, walkShareLine: scWalkShareLine,
+        walkDistText: scWalkDistText, walkDurText: scWalkDurText, walkParseSteps: scWalkParseSteps,
         getRound: function () { return scState.round; },
         getState: function () { return scState; }
       };

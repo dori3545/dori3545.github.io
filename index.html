@@ -1407,6 +1407,198 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
 .sharepop .shpdot{color:var(--faint)}
 .toast.shptoast{top:calc(16px + env(safe-area-inset-top)); bottom:auto; z-index:130; background:rgb(22 163 74 / .96); font-size:14px; padding:12px 18px}
 </style>
+<style id="scorecardCss">
+/* ---------- ⛳ 실전 파크골프 스코어카드 (parkmap-v19 · 웹 전용) ---------- */
+.scfab{position:fixed; right:14px; bottom:calc(18px + env(safe-area-inset-bottom)); z-index:44; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:54px; padding:0 18px; border-radius:999px; background:#15803D; color:#fff; font-size:16px; font-weight:800; letter-spacing:-.01em; white-space:nowrap; box-shadow:0 10px 24px rgb(15 23 42 / .3), inset 0 0 0 2px rgb(255 255 255 / .28); transition:transform .12s ease-out}
+.scfab:active{transform:scale(.96)}
+.scfab[hidden]{display:none}
+@media (min-width:900px){ .scfab{display:none} }
+@media (max-width:430px){
+  .tabs .seg{overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none}
+  .tabs .seg::-webkit-scrollbar{display:none}
+  .tabs .segbtn{flex:1 0 auto}
+}
+#tab-score{padding-top:8px}
+#tab-score [hidden]{display:none !important}
+.scwrap{max-width:880px}
+.schead{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 2px 10px}
+.sctitle{font-size:22px; font-weight:800; letter-spacing:-.02em; line-height:1.25}
+.scsub{font-size:12.5px; color:var(--quiet); margin-top:2px; line-height:1.4}
+.scnewbtn{flex:0 0 auto; min-height:44px; font-size:13.5px; background:var(--card); box-shadow:0 1px 2px rgb(15 23 42 / .08)}
+.scnav{display:grid; grid-template-columns:repeat(4,1fr); gap:5px; background:var(--card); border-radius:16px; padding:5px; box-shadow:0 1px 2px rgb(15 23 42 / .07); margin-bottom:12px}
+.scnavbtn{min-height:46px; border-radius:12px; font-size:14.5px; font-weight:800; color:var(--quiet); display:inline-flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; padding:0 4px; transition:transform .12s ease-out}
+.scnavbtn:active{transform:scale(.97)}
+.scnavbtn.on{background:#15803D; color:#fff}
+@media (max-width:420px){ .scnavbtn{font-size:12.5px; letter-spacing:-.03em} }
+.sccard{background:var(--card); border-radius:18px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgb(15 23 42 / .07)}
+.scsect{font-size:15px; font-weight:800; margin:18px 2px 7px; letter-spacing:-.01em; display:flex; align-items:center; gap:6px}
+.scsect:first-child{margin-top:0}
+.scsect small{font-size:12px; color:var(--quiet); font-weight:700}
+.schint{font-size:12px; color:var(--quiet); line-height:1.5; margin:6px 2px 0}
+.scerr{background:#FEF2F2; color:#B91C1C; font-size:13px; font-weight:700; border-radius:12px; padding:10px 12px; margin:10px 0 0; line-height:1.45}
+.scsetupnote{background:#FFFBEB; color:#92400E; font-size:12.5px; font-weight:700; border-radius:12px; padding:9px 12px; margin:10px 0 0; line-height:1.45}
+/* 라운드 설정 */
+.scsearch{position:relative}
+.scsearch input{width:100%; height:52px; border:0; border-radius:14px; background:var(--fill); padding:0 44px 0 14px; font-size:16px; font-weight:600; outline:none}
+.scsearch input::-webkit-search-cancel-button, .scsearch input::-webkit-search-decoration{-webkit-appearance:none; display:none}
+.scsearch input:focus{box-shadow:0 0 0 2px var(--key)}
+.scclr{position:absolute; right:4px; top:4px; width:44px; height:44px; border-radius:999px; font-size:20px; color:var(--quiet); display:grid; place-items:center}
+.scvsel{margin:8px 2px 0; font-size:13.5px; color:var(--quiet); line-height:1.5; min-height:20px}
+.scvsel b{color:var(--text); font-weight:800}
+.scvsel .tag, .scsugbtn .tag{display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; font-size:11px; font-weight:800; white-space:nowrap; flex:0 0 auto}
+.tag-out{background:#DCFCE7; color:#166534}
+.tag-scr{background:#DBEAFE; color:#1D4ED8}
+.tag-custom{background:#FEF3C7; color:#92400E}
+.scsug{margin-top:6px; border-radius:14px; background:var(--card); box-shadow:0 0 0 1.5px #E2E8F0, 0 8px 20px rgb(15 23 42 / .08); overflow:hidden; max-height:340px; overflow-y:auto}
+.scsugbtn{display:flex; align-items:center; gap:8px; width:100%; min-height:50px; padding:8px 12px; text-align:left; border-bottom:1px solid var(--fill); font-size:14.5px}
+.scsugbtn:last-child{border-bottom:0}
+.scsugbtn:active{background:var(--fill)}
+.scsugbtn b{font-weight:800; flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.scsugbtn small{flex:0 0 auto; color:var(--quiet); font-size:11.5px; font-weight:600; white-space:nowrap}
+.scsugbtn.custom{background:#FFFBEB; color:#92400E; font-weight:700}
+.scsugbtn.custom b{white-space:normal}
+.scrow2{display:flex; gap:8px}
+.scdate{flex:1; min-width:0; height:50px; border:0; border-radius:14px; background:var(--fill); padding:0 12px; font-size:16px; font-weight:700; outline:none}
+.scdate:focus{box-shadow:0 0 0 2px var(--key)}
+.scopts{display:grid; grid-template-columns:repeat(4,1fr); gap:6px}
+.scopt{min-height:58px; border-radius:14px; background:var(--fill); color:var(--text); font-size:15.5px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.2; padding:4px 2px; transition:transform .12s ease-out}
+.scopt:active{transform:scale(.97)}
+.scopt small{font-size:11.5px; font-weight:700; color:var(--quiet); margin-top:2px}
+.scopt.on{background:#15803D; color:#fff}
+.scopt.on small{color:rgb(255 255 255 / .85)}
+@media (max-width:380px){ .scopts{grid-template-columns:repeat(2,1fr)} #scParOpts{grid-template-columns:repeat(4,1fr)} }
+.scprows{display:grid; gap:6px}
+.scprow{display:flex; align-items:center; gap:6px}
+.scpnum{flex:0 0 30px; height:30px; border-radius:999px; background:#DCFCE7; color:#166534; font-size:12px; font-weight:800; display:grid; place-items:center}
+.scprow input{flex:1; min-width:0; height:48px; border:0; border-radius:12px; background:var(--fill); padding:0 12px; font-size:16px; font-weight:700; outline:none}
+.scprow input:focus{box-shadow:0 0 0 2px var(--key)}
+.scpdel{flex:0 0 44px; height:44px; border-radius:12px; background:#FEE2E2; color:#B91C1C; font-size:20px; font-weight:800; display:grid; place-items:center}
+.scpdel[disabled]{opacity:.35}
+.scaddbtn{margin-top:8px; width:100%; min-height:46px; background:var(--fill)}
+.scaddbtn[disabled]{opacity:.55}
+.scstartbtn{margin-top:14px; min-height:56px; font-size:17px; font-weight:800; border-radius:16px; background:#15803D}
+/* 홀 입력 */
+.scplay-top{margin-bottom:8px}
+.scroundbar{display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:0 2px 8px; font-size:13px; color:var(--quiet); font-weight:700}
+.scrb-venue{color:var(--text); font-weight:800; font-size:14.5px}
+.scchips{display:flex; gap:6px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+.scchips::-webkit-scrollbar{display:none}
+.schchip{flex:0 0 auto; min-width:50px; min-height:44px; padding:0 9px; border-radius:12px; background:var(--card); color:var(--text); font-size:14px; font-weight:800; display:inline-flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.05; box-shadow:0 1px 2px rgb(15 23 42 / .08)}
+.schchip i{display:block; width:6px; height:6px; border-radius:50%; background:transparent; margin-top:3px}
+.schchip.all i{background:#16A34A}
+.schchip.now{background:#15803D; color:#fff; box-shadow:0 2px 8px rgb(21 128 61 / .35)}
+.schchip.now i{background:rgb(255 255 255 / .85)}
+.scholecard{display:grid; grid-template-columns:72px minmax(0,1fr) 72px; align-items:stretch; gap:6px; background:var(--card); border-radius:18px; padding:10px; margin-bottom:10px; box-shadow:0 1px 3px rgb(15 23 42 / .08)}
+.scholenav{border-radius:14px; background:var(--fill); color:var(--text); font-size:15px; font-weight:800; line-height:1.25; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:84px; padding:4px}
+.scholenav:active{transform:scale(.97)}
+.scholenav[disabled]{opacity:.35}
+.scholemid{text-align:center; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center}
+.scholelab{font-size:46px; font-weight:900; letter-spacing:-.03em; line-height:1.05; color:#15803D}
+.scholemeta{font-size:12.5px; color:var(--quiet); font-weight:700; margin-top:1px}
+.scparrow{display:flex; align-items:center; justify-content:center; gap:5px; margin-top:6px}
+.scparlab{font-size:12px; font-weight:800; color:var(--quiet); margin-right:2px}
+.scparbtn{min-width:44px; min-height:44px; border-radius:12px; background:var(--fill); color:var(--text); font-size:17px; font-weight:800}
+.scparbtn.on{background:#15803D; color:#fff}
+.scplayers{display:grid; gap:8px}
+.scpcard{background:var(--card); border-radius:18px; padding:10px 12px 12px; box-shadow:0 1px 3px rgb(15 23 42 / .08); border:2px solid transparent}
+.scpcard.lead{border-color:#F59E0B}
+.scptop{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:6px}
+.scpname{font-size:17px; font-weight:800; letter-spacing:-.01em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.scpstat{flex:0 0 auto; font-size:12px; font-weight:700; color:var(--quiet); white-space:nowrap}
+.scpstat b{color:#15803D; font-weight:800}
+.scpctl{display:grid; grid-template-columns:76px minmax(0,1fr) 76px; gap:8px; align-items:stretch}
+.scstep{min-height:68px; border-radius:16px; font-size:38px; font-weight:800; line-height:1; display:grid; place-items:center; transition:transform .1s ease-out}
+.scstep:active{transform:scale(.95)}
+.scminus{background:#FEE2E2; color:#B91C1C}
+.scplus{background:#DCFCE7; color:#166534}
+.scnum{min-height:68px; border-radius:16px; background:var(--fill); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:4px 6px; line-height:1}
+.scnum b{font-size:38px; font-weight:900; letter-spacing:-.02em; display:block}
+.scnum.ph{background:#F8FAFC; box-shadow:inset 0 0 0 1.5px #E2E8F0}
+.scnum.ph b{color:#94A3B8}
+.scbadge{display:inline-flex; align-items:center; justify-content:center; gap:3px; min-height:21px; padding:0 8px; border-radius:999px; font-size:11.5px; font-weight:800; letter-spacing:-.01em; line-height:1.1; white-space:nowrap}
+.scbadge.b-none{background:#F1F5F9; color:#94A3B8; font-weight:700}
+.scbadge.b-hio{background:#6D28D9; color:#fff}
+.scbadge.b-eagle{background:#FEF3C7; color:#92400E}
+.scbadge.b-birdie{background:#DBEAFE; color:#1D4ED8}
+.scbadge.b-par{background:#DCFCE7; color:#166534}
+.scbadge.b-bogey{background:#FFEDD5; color:#C2410C}
+.scbadge.b-double{background:#FEE2E2; color:#B91C1C}
+.scbadge.b-bad{background:#FEE2E2; color:#991B1B}
+.scplay-bottom{margin-top:10px}
+.scplayacts{display:grid; grid-template-columns:1fr; gap:8px; margin-top:4px}
+.scplayacts .btn{min-height:54px; font-size:16px; font-weight:800; border-radius:16px; background:var(--card); box-shadow:0 1px 2px rgb(15 23 42 / .08)}
+.scplayacts .btn.primary{background:#15803D; color:#fff}
+.scautosave{font-size:12px; color:var(--quiet); text-align:center; margin-top:8px}
+/* 스코어표 · 순위 */
+.scrkhead{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 2px 8px}
+.scrkhead h3{font-size:18px; font-weight:800; letter-spacing:-.01em}
+.scrkhead span{font-size:11.5px; color:var(--quiet); font-weight:700}
+.scrklist{list-style:none; margin:0 0 12px; padding:0; display:grid; gap:6px}
+.scrk{display:flex; align-items:center; gap:8px; min-height:52px; padding:8px 12px; border-radius:14px; background:var(--fill); font-size:15.5px; font-weight:700}
+.scrk.r1{background:#FFFBEB; box-shadow:inset 0 0 0 1.5px #FCD34D}
+.scrk.r2{background:#F8FAFC; box-shadow:inset 0 0 0 1.5px #CBD5E1}
+.scrk.r3{background:#FFF7ED; box-shadow:inset 0 0 0 1.5px #FDBA74}
+.scrkmed{flex:0 0 26px; font-size:20px; text-align:center}
+.scrkrk{flex:0 0 auto; font-size:12.5px; font-weight:800; color:var(--quiet); min-width:46px}
+.scrkname{flex:1 1 auto; min-width:0; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.scrktot{flex:0 0 auto; font-size:18px; font-weight:900}
+.scrkdiff{flex:0 0 auto; min-width:48px; text-align:right; font-size:14px; font-weight:800}
+.scrkdiff.neg{color:#1D4ED8}
+.scrkdiff.pos{color:#C2410C}
+.scrkdiff.even{color:#166534}
+.scrk.none{opacity:.7}
+.scrk.none .scrktot{font-size:13px; color:var(--quiet)}
+.sctblwrap{overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:14px; box-shadow:inset 0 0 0 1.5px #E2E8F0; margin-bottom:12px; background:var(--card)}
+.sctbl{border-collapse:separate; border-spacing:0; width:max-content; min-width:100%; font-size:14px}
+.sctbl th, .sctbl td{min-width:42px; height:44px; padding:0 6px; text-align:center; font-weight:700; border-bottom:1px solid #EEF2F6; border-right:1px solid #F1F5F9}
+.sctbl tr:last-child th, .sctbl tr:last-child td{border-bottom:0}
+.sctbl thead th{background:#F1F5F9; color:var(--quiet); font-size:11.5px; font-weight:800; height:38px; line-height:1.15; white-space:nowrap}
+.sctbl thead th small{display:block; font-size:10px; font-weight:700; color:#94A3B8}
+.sctbl th.scstk, .sctbl td.scstk{position:sticky; left:0; z-index:1; background:var(--card); text-align:left; min-width:98px; max-width:126px; padding-left:10px; padding-right:8px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-shadow:1px 0 0 #E2E8F0}
+.sctbl thead th.scstk{background:#F1F5F9; z-index:2}
+.sctbl .scstk small{display:inline-block; margin-left:5px; padding:1px 6px; border-radius:999px; background:#FEF3C7; color:#92400E; font-size:10.5px; font-weight:800}
+.sctblhint{font-size:11.5px; color:var(--quiet); font-weight:700; margin:-6px 2px 12px; text-align:center; line-height:1.4}
+.sctbl td.none{color:#CBD5E1}
+.sctbl td.birdie{background:#DBEAFE; color:#1D4ED8}
+.sctbl td.eagle, .sctbl td.hio{background:#FEF3C7; color:#92400E}
+.sctbl td.bogey{background:#FFEDD5; color:#C2410C}
+.sctbl td.double, .sctbl td.bad{background:#FEE2E2; color:#B91C1C}
+.sctbl td.sub{background:#F0FDF4; font-weight:800; color:#166534}
+.sctbl td.tot{background:#DCFCE7; font-weight:900; font-size:15px; color:#14532D}
+.sctbl td.ndiff.neg{background:#EFF6FF; color:#1D4ED8; font-weight:800}
+.sctbl td.ndiff.pos{background:#FFF7ED; color:#C2410C; font-weight:800}
+.sctbl td.ndiff.even{background:#F0FDF4; color:#166534; font-weight:800}
+.scacts{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px}
+.scacts .btn{min-height:54px; font-size:15px; font-weight:800; border-radius:16px}
+.scacts .btn.primary{background:#15803D; color:#fff}
+.scacts .btn.scsharebtn{grid-column:1 / -1; min-height:58px; font-size:17px}
+@media (max-width:360px){ .scacts{grid-template-columns:1fr} }
+.scsharebox{margin-top:12px}
+.scsharebox label{display:block; font-size:12px; font-weight:800; color:var(--quiet); margin:0 2px 5px}
+.scsharebox textarea{display:block; width:100%; border:0; border-radius:14px; background:var(--fill); padding:10px 12px; font-size:13.5px; line-height:1.6; font-weight:600; color:var(--text); resize:vertical; min-height:150px; font-family:inherit; outline:none}
+.scsharebox textarea:focus{box-shadow:0 0 0 2px var(--key)}
+/* 내 라운드 기록장 */
+.schlist{display:grid; gap:8px}
+.schitem{border-radius:16px; background:var(--fill); overflow:hidden}
+.schitembtn{display:flex; align-items:center; gap:8px; width:100%; min-height:64px; padding:10px 12px; text-align:left}
+.schitemmain{flex:1 1 auto; min-width:0; display:block}
+.schitemmain b{display:block; font-size:15.5px; font-weight:800; letter-spacing:-.01em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.schitemmain span{display:block; font-size:12.5px; color:var(--quiet); font-weight:700; margin-top:2px; line-height:1.4}
+.schitemgo{flex:0 0 auto; font-size:20px; color:var(--quiet); transition:transform .15s ease-out}
+.schitem.open .schitemgo{transform:rotate(90deg)}
+.schdetail{padding:0 12px 12px; background:var(--card)}
+.schdetail .scrklist{margin-top:10px}
+.schdetail .sctblwrap{margin-top:4px}
+.schacts{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
+.schacts .btn{min-height:50px; font-size:14.5px; font-weight:800; border-radius:14px}
+.schacts .btn.primary{background:#15803D; color:#fff}
+.schacts .btn.danger{background:#FEE2E2; color:#B91C1C}
+.schsharebox{margin-top:10px}
+.schsharebox textarea{display:block; width:100%; border:0; border-radius:12px; background:var(--fill); padding:10px 12px; font-size:13px; line-height:1.55; font-weight:600; color:var(--text); min-height:130px; resize:vertical; font-family:inherit; outline:none}
+.scempty{text-align:center; padding:26px 12px; color:var(--quiet); font-size:14px; font-weight:700; line-height:1.6}
+.scempty b{display:block; font-size:17px; color:var(--text); margin-bottom:4px}
+.scempty .btn{margin-top:12px; min-height:52px; font-size:16px; background:#15803D; color:#fff}
+</style>
 </head>
 <body>
 <header class="appbar">
@@ -1439,6 +1631,7 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
     <button class="segbtn on" data-tab="out" role="tab" type="button">파크골프장</button>
     <button class="segbtn" data-tab="scr" role="tab" type="button">스크린파크골프장</button>
     <button class="segbtn" data-tab="tours" role="tab" type="button">전국대회</button>
+    <button class="segbtn" data-tab="score" role="tab" type="button">스코어카드</button>
     <button class="segbtn" data-tab="ads" role="tab" type="button">광고·제휴</button>
   </div>
 </nav>
@@ -1586,6 +1779,122 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
           <p class="fine" style="font-size:12px;color:var(--quiet);margin-top:8px;line-height:1.5">※ 일정·접수 상태는 주최 측 공지에 따라 바뀔 수 있습니다. 접수 전 공식 공지를 꼭 확인하세요.</p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ ⛳ 실전 스코어카드 탭 ============ -->
+  <section id="tab-score" class="tabpane" hidden>
+    <div class="wrap scwrap">
+      <div class="schead">
+        <div>
+          <h2 class="sctitle">⛳ 실전 스코어카드</h2>
+          <p class="scsub">로그인 없이 바로 기록 · 이 기기에 자동 저장 · 파크맵에서 무료로</p>
+        </div>
+        <button class="btn sm scnewbtn" id="scNewBtn" type="button">＋ 새 라운드</button>
+      </div>
+
+      <div class="scnav" role="tablist" aria-label="스코어카드 화면">
+        <button class="scnavbtn" type="button" role="tab" data-scview="setup">⚙️ 설정</button>
+        <button class="scnavbtn" type="button" role="tab" data-scview="play">✏️ 홀 입력</button>
+        <button class="scnavbtn" type="button" role="tab" data-scview="table">📊 스코어표</button>
+        <button class="scnavbtn" type="button" role="tab" data-scview="history">📚 기록장</button>
+      </div>
+
+      <!-- ===== 1) 라운드 설정 ===== -->
+      <section id="scSetup" class="sccard" hidden>
+        <h3 class="scsect">1️⃣ 어느 구장에서 치시나요?</h3>
+        <div class="scsearch">
+          <input id="scVenue" type="search" autocomplete="off" placeholder="구장명·지역명 검색 (예: 유성구 갑천, GTR)" aria-label="구장 검색·선택" maxlength="60">
+          <button class="scclr" id="scVenueClear" type="button" aria-label="구장 입력 지우기">×</button>
+        </div>
+        <p class="scvsel" id="scVenueSel">구장 이름을 검색해 고르거나, 직접 입력해도 돼요.</p>
+        <div class="scsug" id="scVenueSug" hidden></div>
+
+        <h3 class="scsect">2️⃣ 라운드 날짜</h3>
+        <div class="scrow2">
+          <input id="scDate" class="scdate" type="date" aria-label="라운드 날짜">
+          <button type="button" class="btn sm" id="scTodayBtn">오늘</button>
+        </div>
+
+        <h3 class="scsect">3️⃣ 코스 구성</h3>
+        <div class="scopts" id="scHolesOpts" role="radiogroup" aria-label="코스 구성">
+          <button type="button" class="scopt" data-scholes="9">9홀<small>A코스</small></button>
+          <button type="button" class="scopt" data-scholes="18">18홀<small>A·B</small></button>
+          <button type="button" class="scopt" data-scholes="27">27홀<small>A·B·C</small></button>
+          <button type="button" class="scopt" data-scholes="36">36홀<small>A·B·C·D</small></button>
+        </div>
+
+        <h3 class="scsect">4️⃣ 홀별 파(Par) 기본값</h3>
+        <div class="scopts" id="scParOpts" role="radiogroup" aria-label="홀별 파 기본값">
+          <button type="button" class="scopt" data-scparpre="mix">혼합<small>3·4·5</small></button>
+          <button type="button" class="scopt" data-scparpre="3">전체 3</button>
+          <button type="button" class="scopt" data-scparpre="4">전체 4</button>
+          <button type="button" class="scopt" data-scparpre="5">전체 5</button>
+        </div>
+        <p class="schint">라운드를 시작한 뒤에도 홀 입력 화면에서 홀별 Par를 3 · 4 · 5로 자유롭게 바꿀 수 있어요.</p>
+
+        <h3 class="scsect">5️⃣ 함께 치는 사람 <small>(1~4명 · 이름 자유 수정)</small></h3>
+        <div id="scPlayerRows" class="scprows"></div>
+        <button type="button" class="btn sm scaddbtn" id="scAddPlayerBtn">＋ 동반자 추가</button>
+
+        <p class="scerr" id="scSetupErr" role="alert" hidden></p>
+        <p class="scsetupnote" id="scSetupNote" hidden></p>
+        <button type="button" class="btn primary wide scstartbtn" id="scStartBtn">⛳ 라운드 시작</button>
+        <p class="schint">기록은 로그인 없이 이 기기(브라우저)에만 자동 저장돼요.</p>
+      </section>
+
+      <!-- ===== 2) 홀 입력 (큰 글씨 · 한 손 터치) ===== -->
+      <section id="scPlay" hidden>
+        <div class="scplay-top">
+          <div class="scroundbar" id="scRoundBar"></div>
+          <div class="scchips" id="scHoleChipsTop" role="group" aria-label="홀 빠른 이동 (상단)"></div>
+        </div>
+
+        <div class="scholecard" id="scHoleCard">
+          <button class="scholenav" id="scPrevBtn" type="button">‹<br>이전 홀</button>
+          <div class="scholemid">
+            <div class="scholelab" id="scHoleLab">A-1</div>
+            <div class="scholemeta" id="scHoleMeta">1 / 18홀</div>
+            <div class="scparrow" role="group" aria-label="이 홀 파(Par) 설정">
+              <span class="scparlab">Par</span>
+              <button type="button" class="scparbtn" data-scpar="3" aria-label="이 홀 파 3">3</button>
+              <button type="button" class="scparbtn" data-scpar="4" aria-label="이 홀 파 4">4</button>
+              <button type="button" class="scparbtn" data-scpar="5" aria-label="이 홀 파 5">5</button>
+            </div>
+          </div>
+          <button class="scholenav" id="scNextBtn" type="button">다음 홀<br>›</button>
+        </div>
+
+        <div class="scplayers" id="scPlayers"></div>
+
+        <div class="scplay-bottom">
+          <div class="scchips" id="scHoleChipsBottom" role="group" aria-label="홀 빠른 이동 (하단)"></div>
+          <div class="scplayacts">
+            <button class="btn" id="scToTableBtn" type="button">📊 전체 스코어표 · 순위 · 공유 →</button>
+          </div>
+          <p class="scautosave">💾 타수를 바꾸면 이 기기에 자동 저장 · 앱을 껐다 켜도 이어서 기록</p>
+        </div>
+      </section>
+
+      <!-- ===== 3) 전체 스코어표 · 실시간 순위 · 공유 ===== -->
+      <section id="scTable" class="sccard" hidden>
+        <div id="scRanking"></div>
+        <div id="scTableWrap"></div>
+        <div class="scacts">
+          <button class="btn primary scsharebtn" id="scShareBtn" type="button">📤 결과 공유하기 (카톡·문자)</button>
+          <button class="btn" id="scEndBtn" type="button">🏁 라운드 종료·저장</button>
+          <button class="btn" id="scBackPlayBtn" type="button">✏️ 홀 입력으로 돌아가기</button>
+        </div>
+        <div class="scsharebox">
+          <label for="scShareBox">공유 문구 미리보기 (길게 눌러 복사도 가능)</label>
+          <textarea id="scShareBox" readonly rows="8" aria-label="결과 공유 문구"></textarea>
+        </div>
+      </section>
+
+      <!-- ===== 4) 내 라운드 기록장 ===== -->
+      <section id="scHistory" class="sccard" hidden>
+        <div id="scHistoryList"></div>
+      </section>
     </div>
   </section>
 
@@ -1757,6 +2066,9 @@ body.sales-locked main, body.sales-locked footer{display:none !important}
     </details>
   </div>
 </section>
+
+<!-- ============ ⛳ 스코어카드 빠른 열기 (모바일 고정 버튼) ============ -->
+<button id="scFab" class="scfab" type="button" aria-label="실전 스코어카드 열기">⛳ 스코어카드</button>
 
 <div class="sheetback" id="sheetBack"></div>
 
@@ -6759,15 +7071,18 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-tab') === name);
     if (IS_MEMBER) {
       var pane = (name === 'out' || name === 'scr');
-      var tm = $('tab-map'), tt = $('tab-tours'), ta = $('tab-ads');
+      var tm = $('tab-map'), tt = $('tab-tours'), ta = $('tab-ads'), ts = $('tab-score');
       if (tm) tm.hidden = !pane;
       if (tt) tt.hidden = name !== 'tours';
       if (ta) ta.hidden = name !== 'ads';
+      if (ts) ts.hidden = name !== 'score';
       var hr = $('holeRow'); if (hr) hr.hidden = name !== 'out';
       var tr = $('topRow'); if (tr) tr.hidden = name !== 'out';
+      var scf = $('scFab'); if (scf) scf.hidden = (name === 'score');
       syncHoleSel();
       apply();
       if (!pane) closeSheet();
+      if (name === 'score' && ts) { try { scRender(); } catch (e) {} }
     } else {
       ['map', 'tours', 'ads'].forEach(function (t) {
         var el = $('tab-' + t);
@@ -7478,6 +7793,761 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
     } catch (e) {}
   }
 
+  // ==========================================================================
+  // ⛳ 실전 파크골프 스코어카드 (parkmap-v19 · 로그인 없이 localStorage 자동저장)
+  //   - 웹 회원용 템플릿(tpl_public_web.html)의 #tab-score 가 있을 때만 동작한다(미니앱·영업지도 영향 없음).
+  //   - 라운드 데이터: { venue, venueType, date, holes, players[], pars[], scores[][], cur }
+  //   - 저장 키: 진행 중 라운드 pg_score_active_v1 · 내 기록장 pg_score_history_v1
+  // ==========================================================================
+  var LS_SC_ACTIVE = 'pg_score_active_v1';
+  var LS_SC_HISTORY = 'pg_score_history_v1';
+  var SC_COURSE_KEYS = ['A', 'B', 'C', 'D'];
+  var SC_MIX9 = [3, 4, 3, 5, 4, 3, 4, 5, 4];
+  var SC_MAX_HISTORY = 50;
+  var SC_SHARE_URL = 'https://parkmap.co.kr';
+  var SC_DEFAULT_PLAYERS = ['나', '동반자2', '동반자3', '동반자4'];
+  var scBound = false;
+  var scState = {
+    round: null, history: [], view: 'setup', hole: 0,
+    openHist: null, confirmNew: false, confirmDel: null, shareText: '',
+    form: null, armedTimer: null, delTimer: null
+  };
+
+  function scEl(id) { return document.getElementById(id); }
+  function scLsGet(key) { try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+  function scLsSet(key, obj) { try { localStorage.setItem(key, JSON.stringify(obj)); return true; } catch (e) { return false; } }
+  function scTodayStr() {
+    var kd = kstDate();
+    var m = kd.getMonth() + 1, d = kd.getDate();
+    return kd.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d;
+  }
+  function scDefaultForm() {
+    return { venue: '', venueType: '', date: scTodayStr(), holes: 18, parPreset: 'mix', players: SC_DEFAULT_PLAYERS.slice() };
+  }
+  function scNewId() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function scCourseLayout(holes) {
+    var n = Math.max(1, Math.min(4, Math.ceil((Number(holes) || 9) / 9)));
+    return holes + '홀(' + SC_COURSE_KEYS.slice(0, n).join('·') + ')';
+  }
+  function scCourseOf(h) { return SC_COURSE_KEYS[Math.floor(h / 9)] || 'A'; }
+  function scHoleLabel(h) { return scCourseOf(h) + '-' + ((h % 9) + 1); }
+  function scParPreset(kind, holes) {
+    var out = [], i;
+    for (i = 0; i < holes; i++) {
+      if (kind === '3' || kind === '4' || kind === '5') out.push(Number(kind));
+      else out.push(SC_MIX9[i % 9]);
+    }
+    return out;
+  }
+  function scNumOrNull(v) { return (typeof v === 'number' && isFinite(v) && v >= 1) ? Math.round(v) : null; }
+  function scValidateRound(r) {
+    if (!r || typeof r !== 'object') return null;
+    var holes = Number(r.holes);
+    if ([9, 18, 27, 36].indexOf(holes) < 0) return null;
+    if (!Array.isArray(r.players) || r.players.length < 1 || r.players.length > 4) return null;
+    if (!Array.isArray(r.pars) || r.pars.length !== holes) return null;
+    if (!Array.isArray(r.scores) || r.scores.length !== r.players.length) return null;
+    var pars = [], scores = [], i, j;
+    for (i = 0; i < holes; i++) {
+      var p = Number(r.pars[i]);
+      if (!(p >= 1 && p <= 9)) p = 4;
+      pars.push(Math.round(p));
+    }
+    for (i = 0; i < r.players.length; i++) {
+      var row = Array.isArray(r.scores[i]) ? r.scores[i] : [];
+      var srow = [];
+      for (j = 0; j < holes; j++) srow.push(scNumOrNull(row[j]));
+      scores.push(srow);
+    }
+    var players = r.players.map(function (n, k) { return String(n == null ? '' : n).trim() || ('플레이어' + (k + 1)); });
+    var cur = Number(r.cur); if (!(cur >= 0 && cur < holes)) cur = 0;
+    return {
+      v: 1, id: String(r.id || ''), venue: String(r.venue || '').trim() || '파크골프장',
+      venueType: (r.venueType === 'o' || r.venueType === 's') ? r.venueType : 'c',
+      date: /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || '')) ? String(r.date) : scTodayStr(),
+      holes: holes, players: players, pars: pars, scores: scores, cur: cur,
+      startedAt: Number(r.startedAt) || Date.now(), endedAt: Number(r.endedAt) || 0
+    };
+  }
+  function scBuildRound(form) {
+    form = form || {};
+    var holes = [9, 18, 27, 36].indexOf(Number(form.holes)) >= 0 ? Number(form.holes) : 18;
+    var players = (form.players || []).map(function (s) { return String(s == null ? '' : s).trim(); }).filter(Boolean).slice(0, 4);
+    if (!players.length) return null;
+    var scores = players.map(function () { var a = [], i; for (i = 0; i < holes; i++) a.push(null); return a; });
+    var r = scValidateRound({
+      venue: form.venue, venueType: form.venueType, date: form.date || scTodayStr(), holes: holes,
+      players: players, pars: scParPreset(form.parPreset || 'mix', holes), scores: scores, cur: 0
+    });
+    if (r) r.id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    return r;
+  }
+  function scLoadActive() { return scValidateRound(scLsGet(LS_SC_ACTIVE)); }
+  function scSaveActive() {
+    if (!scState.round) { try { localStorage.removeItem(LS_SC_ACTIVE); } catch (e) {} return; }
+    scLsSet(LS_SC_ACTIVE, scState.round);
+  }
+  function scLoadHistory() {
+    var a = scLsGet(LS_SC_HISTORY);
+    if (!Array.isArray(a)) return [];
+    var out = [];
+    a.forEach(function (r) {
+      var v = scValidateRound(r);
+      if (v) { if (r.id) v.id = String(r.id); v.endedAt = Number(r.endedAt) || 0; out.push(v); }
+    });
+    return out.slice(0, SC_MAX_HISTORY);
+  }
+  function scSaveHistory() { scLsSet(LS_SC_HISTORY, scState.history); }
+  function scDiffText(d) { return d === 0 ? 'E' : (d > 0 ? '+' + d : '−' + Math.abs(d)); }
+  function scDiffAscii(d) { return d === 0 ? 'E' : (d > 0 ? '+' + d : '-' + Math.abs(d)); }
+  function scScoreBadge(strokes, par) {
+    if (strokes == null) return { cls: 'b-none', label: '미입력', diff: null, diffText: '' };
+    var diff = strokes - par;
+    var dt = scDiffText(diff);
+    var label, cls;
+    if (strokes === 1) { label = '홀인원'; cls = 'b-hio'; }
+    else if (diff <= -3) { label = '앨버트로스'; cls = 'b-eagle'; }
+    else if (diff === -2) { label = '이글'; cls = 'b-eagle'; }
+    else if (diff === -1) { label = '버디'; cls = 'b-birdie'; }
+    else if (diff === 0) { label = '파'; cls = 'b-par'; }
+    else if (diff === 1) { label = '보기'; cls = 'b-bogey'; }
+    else if (diff === 2) { label = '더블보기'; cls = 'b-double'; }
+    else { label = '+' + diff; cls = 'b-bad'; }
+    return { cls: cls, label: label, diff: diff, diffText: dt };
+  }
+  function scStandings(round) {
+    var n = round ? round.players.length : 0, holes = round ? round.holes : 0;
+    var rows = [], pi, h;
+    for (pi = 0; pi < n; pi++) {
+      var total = 0, played = 0, parPlayed = 0;
+      for (h = 0; h < holes; h++) {
+        var v = round.scores[pi][h];
+        if (typeof v === 'number' && v > 0) { total += v; played++; parPlayed += round.pars[h]; }
+      }
+      rows.push({ idx: pi, name: round.players[pi], total: total, played: played, parPlayed: parPlayed,
+                  diff: played ? total - parPlayed : 0, rank: null, tie: false });
+    }
+    var ranked = rows.filter(function (r) { return r.played > 0; }).sort(function (a, b) {
+      // 진행 중 라운드(선수가 기록한 홀 수가 다를 수 있음)에서도 공정하도록 파(Par) 대비 타수(diff) 우선,
+      // 같으면 총타수·원래 순서. 라운드를 다 채우면 모든 선수의 par 합이 같아 총타수 순위와 일치한다.
+      return (a.diff - b.diff) || (a.total - b.total) || (a.idx - b.idx);
+    });
+    var rank = 0, prevDiff = null;
+    ranked.forEach(function (r, i) {
+      if (i === 0 || r.diff !== prevDiff) rank = i + 1;
+      r.rank = rank; prevDiff = r.diff;
+    });
+    ranked.forEach(function (r) {
+      r.tie = ranked.filter(function (x) { return x.rank === r.rank; }).length > 1;
+    });
+    return { rows: rows, ranked: ranked };
+  }
+  function scRecordedHoles(round) {
+    var c = 0, h, pi;
+    for (h = 0; h < round.holes; h++) {
+      var all = true;
+      for (pi = 0; pi < round.players.length; pi++) { if (round.scores[pi][h] == null) { all = false; break; } }
+      if (all) c++;
+    }
+    return c;
+  }
+  function scHoleDone(round, h) {
+    for (var i = 0; i < round.players.length; i++) if (round.scores[i][h] == null) return false;
+    return true;
+  }
+  function scFormatShare(round) {
+    if (!round) return '';
+    var st = scStandings(round);
+    var done = scRecordedHoles(round);
+    var prog = done < round.holes ? ' · ' + done + '/' + round.holes + '홀 입력' : '';
+    var lines = ['⛳ ' + (round.venue || '파크골프장') + ' · ' + round.date + ' · ' + scCourseLayout(round.holes) + prog];
+    var medals = ['🥇', '🥈', '🥉'];
+    st.ranked.forEach(function (r) {
+      var pre = r.rank <= 3 ? medals[r.rank - 1] : '';
+      var rkTxt = r.tie ? ('공동 ' + r.rank + '위') : (r.rank + '위');
+      lines.push((pre ? pre + ' ' : '') + rkTxt + ' ' + r.name + ' ' + r.total + '타 (' + scDiffAscii(r.diff) + ')');
+    });
+    st.rows.forEach(function (r) { if (r.rank == null) lines.push('– ' + r.name + ' 기록 전'); });
+    lines.push('파크맵에서 무료로 기록: ' + SC_SHARE_URL);
+    return lines.join('\n');
+  }
+
+  // ---------- 스코어카드: 화면 ----------
+  function scView() {
+    if (scState.view === 'history') return 'history';
+    if (scState.view === 'setup' || !scState.round) return 'setup';
+    return scState.view === 'table' ? 'table' : 'play';
+  }
+  function scSetView(v) {
+    if (v !== 'setup') scState.confirmNew = false;
+    scState.view = v;
+    scRender();
+  }
+  function scRender() {
+    var root = scEl('tab-score');
+    if (!root) return;
+    var v = scView();
+    scState.view = v;
+    ['setup', 'play', 'table', 'history'].forEach(function (name) {
+      var sec = scEl('sc' + name.charAt(0).toUpperCase() + name.slice(1));
+      if (sec) sec.hidden = (name !== v);
+    });
+    var nb = root.querySelectorAll('.scnavbtn[data-scview]');
+    for (var i = 0; i < nb.length; i++) nb[i].classList.toggle('on', nb[i].getAttribute('data-scview') === v);
+    if (v === 'setup') scRenderSetup();
+    else if (v === 'play') scRenderPlay();
+    else if (v === 'table') scRenderTable();
+    else if (v === 'history') scRenderHistory();
+  }
+  function scSyncSetupOpts() {
+    var f = scState.form; if (!f) return;
+    var hs = document.querySelectorAll('#scHolesOpts .scopt');
+    for (var i = 0; i < hs.length; i++) hs[i].classList.toggle('on', Number(hs[i].getAttribute('data-scholes')) === Number(f.holes));
+    var ps = document.querySelectorAll('#scParOpts .scopt');
+    for (var j = 0; j < ps.length; j++) ps[j].classList.toggle('on', ps[j].getAttribute('data-scparpre') === f.parPreset);
+  }
+  function scSyncStartBtn() {
+    var b = scEl('scStartBtn'); if (!b) return;
+    b.textContent = (scState.round && scState.confirmNew) ? '⚠️ 진행 중 라운드를 지우고 새로 시작' : '⛳ 라운드 시작';
+  }
+  function scRenderVenueSel() {
+    var f = scState.form, box = scEl('scVenueSel');
+    if (!box) return;
+    if (!f || !f.venue) { box.innerHTML = '구장 이름을 검색해 고르거나, 직접 입력해도 돼요.'; return; }
+    if (!f.venueType) { box.innerHTML = '🔎 입력한 이름: <b>' + esc(f.venue) + '</b> — 아래 목록에서 구장을 고르거나, 맨 아래 「직접 입력」을 눌러 그대로 사용해 주세요.'; return; }
+    var tag = f.venueType === 'o' ? '<span class="tag tag-out">야외 파크골프장</span>'
+            : f.venueType === 's' ? '<span class="tag tag-scr">스크린 파크골프장</span>'
+            : '<span class="tag tag-custom">직접 입력</span>';
+    box.innerHTML = '⛳ 선택한 구장: <b>' + esc(f.venue) + '</b> ' + tag;
+  }
+  function scVenueMatches(q) {
+    var nq = normQ(q);
+    if (!nq) return [];
+    var out = [];
+    for (var i = 0; i < ITEMS.length; i++) {
+      var it = ITEMS[i];
+      if (searchText(it).indexOf(nq) >= 0) out.push(it);
+    }
+    out.sort(function (a, b) {
+      if (a.t !== b.t) return a.t === 'o' ? -1 : 1;
+      return String(a.n).localeCompare(String(b.n), 'ko');
+    });
+    return out.slice(0, 8);
+  }
+  function scShowVenueSug(q) {
+    var box = scEl('scVenueSug'); if (!box) return;
+    var qq = String(q || '').trim();
+    if (!qq) { box.hidden = true; box.innerHTML = ''; return; }
+    var list = scVenueMatches(qq);
+    var html = list.map(function (it) {
+      var r = regionInfo(it.c);
+      return '<button type="button" class="scsugbtn" data-sci="' + it.i + '">' +
+        '<span class="tag ' + (it.t === 'o' ? 'tag-out' : 'tag-scr') + '">' + (it.t === 'o' ? '야외' : '스크린') + '</span>' +
+        '<b>' + esc(it.n) + '</b><small>' + esc(r.s + ' ' + r.r) + (it.br ? ' · ' + esc(it.br) : '') + '</small></button>';
+    }).join('');
+    html += '<button type="button" class="scsugbtn custom" data-sccustom="1">✏️ 직접 입력: “' + esc(qq) + '” 그대로 사용</button>';
+    box.innerHTML = html;
+    box.hidden = false;
+  }
+  function scRenderPlayerRows() {
+    var f = scState.form; if (!f) return;
+    var box = scEl('scPlayerRows'); if (!box) return;
+    box.innerHTML = f.players.map(function (nm, i) {
+      return '<div class="scprow">' +
+        '<span class="scpnum">' + (i + 1) + '</span>' +
+        '<input type="text" maxlength="14" autocomplete="off" value="' + esc(nm) + '" data-scpname="' + i + '" aria-label="' + (i + 1) + '번 플레이어 이름" placeholder="이름 (예: 나, 동반자)">' +
+        '<button type="button" class="scpdel" data-scdel="' + i + '" aria-label="' + (i + 1) + '번 플레이어 삭제"' + (f.players.length <= 1 ? ' disabled' : '') + '>×</button>' +
+        '</div>';
+    }).join('');
+    var add = scEl('scAddPlayerBtn');
+    if (add) {
+      add.disabled = f.players.length >= 4;
+      add.textContent = f.players.length >= 4 ? '동반자는 최대 4명까지 (가득 참)' : '＋ 동반자 추가 (' + (f.players.length + 1) + '번째) · 최대 4명';
+    }
+  }
+  function scRenderSetup() {
+    if (!scState.form) scState.form = scDefaultForm();
+    var f = scState.form;
+    var vEl = scEl('scVenue'); if (vEl) vEl.value = f.venue || '';
+    var dEl = scEl('scDate'); if (dEl) dEl.value = f.date || scTodayStr();
+    var sug = scEl('scVenueSug'); if (sug) { sug.hidden = true; sug.innerHTML = ''; }
+    scRenderVenueSel();
+    scRenderPlayerRows();
+    scSyncSetupOpts();
+    var err = scEl('scSetupErr'); if (err) { err.hidden = true; err.textContent = ''; }
+    var note = scEl('scSetupNote');
+    if (note) {
+      note.hidden = !scState.round;
+      note.textContent = scState.round ? '진행 중인 라운드가 있어요. [⛳ 라운드 시작]을 누르면 지금 라운드를 덮어쓰고 새로 시작합니다.' : '';
+    }
+    scState.confirmNew = false;
+    scSyncStartBtn();
+  }
+  function scFormVenueType(name, cur) {
+    if (cur === 'o' || cur === 's') return cur;
+    for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].n === name) return ITEMS[i].t;
+    return 'c';
+  }
+  function scStartRound() {
+    if (!scState.form) scState.form = scDefaultForm();
+    var f = scState.form, err = scEl('scSetupErr');
+    var vEl = scEl('scVenue'), dEl = scEl('scDate');
+    var venue = String(vEl && vEl.value != null ? vEl.value : (f.venue || '')).trim();
+    var date = String((dEl && dEl.value) || f.date || '').trim() || scTodayStr();
+    var names = f.players.map(function (s) { return String(s == null ? '' : s).trim(); }).filter(Boolean);
+    var msg = '';
+    if (!venue) msg = '구장 이름을 입력하거나 목록에서 고르고 시작해 주세요.';
+    else if (!names.length) msg = '함께 치는 사람 이름을 1명 이상 입력해 주세요.';
+    if (msg) { if (err) { err.textContent = msg; err.hidden = false; } showToast(msg); return; }
+    f.venue = venue; f.date = date;
+    f.venueType = scFormVenueType(venue, f.venueType);
+    if (scState.round && !scState.confirmNew) {
+      scState.confirmNew = true;
+      if (err) { err.textContent = '진행 중인 라운드가 있어요. 버튼을 한 번 더 누르면 지금 라운드를 덮어쓰고 새로 시작합니다.'; err.hidden = false; }
+      scSyncStartBtn();
+      clearTimeout(scState.armedTimer);
+      scState.armedTimer = setTimeout(function () {
+        scState.confirmNew = false; scSyncStartBtn();
+        var e2 = scEl('scSetupErr'); if (e2) { e2.hidden = true; e2.textContent = ''; }
+      }, 4000);
+      return;
+    }
+    var r = scBuildRound({ venue: venue, venueType: f.venueType, date: date, holes: f.holes,
+                            parPreset: f.parPreset, players: f.players });
+    if (!r) { msg = '라운드 설정을 확인해 주세요.'; if (err) { err.textContent = msg; err.hidden = false; } showToast(msg); return; }
+    r.cur = 0;
+    scState.round = r; scState.hole = 0; scState.confirmNew = false; scState.confirmDel = null;
+    clearTimeout(scState.armedTimer);
+    scSaveActive();
+    scState.view = 'play';
+    scRender();
+    showToast('⛳ 라운드를 시작했어요! 큰 − / + 버튼으로 타수를 기록하세요');
+  }
+  function scRenderPlay() {
+    var r = scState.round; if (!r) return;
+    var st = scStandings(r);
+    var bar = scEl('scRoundBar');
+    if (bar) bar.innerHTML = '<span class="scrb-venue">⛳ ' + esc(r.venue) + '</span><span class="scrb-meta">' + esc(r.date) + ' · ' + esc(scCourseLayout(r.holes)) + ' · ' + r.players.length + '명</span>';
+    var hole = scState.hole;
+    if (!(hole >= 0 && hole < r.holes)) { hole = 0; scState.hole = 0; }
+    var chips = '';
+    for (var h = 0; h < r.holes; h++) {
+      var cls = 'schchip' + (h === hole ? ' now' : '') + (scHoleDone(r, h) ? ' all' : '');
+      chips += '<button type="button" class="' + cls + '" data-schole="' + h + '" aria-label="' + scHoleLabel(h) + ' 홀' + (h === hole ? ' (현재)' : '') + '">' + scHoleLabel(h) + '<i></i></button>';
+    }
+    var ct = scEl('scHoleChipsTop'), cb = scEl('scHoleChipsBottom');
+    if (ct) ct.innerHTML = chips;
+    if (cb) cb.innerHTML = chips;
+    var lab = scEl('scHoleLab'); if (lab) lab.textContent = scHoleLabel(hole);
+    var meta = scEl('scHoleMeta'); if (meta) meta.textContent = (hole + 1) + ' / ' + r.holes + '홀 · ' + scCourseOf(hole) + '코스 ' + ((hole % 9) + 1) + '번홀';
+    var parBtns = document.querySelectorAll('#tab-score .scparbtn[data-scpar]');
+    for (var b = 0; b < parBtns.length; b++) parBtns[b].classList.toggle('on', Number(parBtns[b].getAttribute('data-scpar')) === r.pars[hole]);
+    var prev = scEl('scPrevBtn'); if (prev) prev.disabled = hole <= 0;
+    var next = scEl('scNextBtn');
+    if (next) { next.disabled = false; next.innerHTML = hole >= r.holes - 1 ? '스코어표<br>보기 ›' : '다음 홀<br>›'; }
+    var box = scEl('scPlayers');
+    if (box) {
+      var par = r.pars[hole];
+      var leaders = st.ranked.filter(function (x) { return x.rank === 1; });
+      var leadIdx = (leaders.length === 1 && st.ranked.length > 1) ? leaders[0].idx : -1;
+      box.innerHTML = st.rows.map(function (row) {
+        var sc = r.scores[row.idx][hole];
+        var badge = scScoreBadge(sc, par);
+        var shown = sc == null ? par : sc;
+        var stat = row.played > 0 ? ('누적 <b>' + row.total + '타</b> (' + scDiffText(row.diff) + ')') : '기록 전';
+        var rk = row.rank != null ? (' · ' + (row.tie ? '공동 ' : '') + row.rank + '위') : '';
+        var badgeTxt = sc == null ? '미입력' : (badge.label.charAt(0) === '+' ? badge.label : (badge.label + ' ' + badge.diffText));
+        return '<div class="scpcard' + (leadIdx === row.idx ? ' lead' : '') + '" data-scpi="' + row.idx + '">' +
+          '<div class="scptop"><span class="scpname">' + esc(row.name) + '</span><span class="scpstat">' + stat + rk + '</span></div>' +
+          '<div class="scpctl">' +
+            '<button type="button" class="scstep scminus" data-scadj="-1" data-scpi="' + row.idx + '" aria-label="' + esc(row.name) + ' 이 홀 타수 1 줄이기">−</button>' +
+            '<button type="button" class="scnum' + (sc == null ? ' ph' : '') + '" data-scparfill="' + row.idx + '" aria-label="' + esc(row.name) + ' 이 홀 타수 ' + shown + (sc == null ? ' (눌러서 파로 기록)' : '') + '">' +
+              '<b>' + shown + '</b><span class="scbadge ' + badge.cls + '">' + esc(badgeTxt) + '</span>' +
+            '</button>' +
+            '<button type="button" class="scstep scplus" data-scadj="1" data-scpi="' + row.idx + '" aria-label="' + esc(row.name) + ' 이 홀 타수 1 늘리기">+</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+    var toT = scEl('scToTableBtn'); if (toT) toT.textContent = '📊 전체 스코어표 · 순위 · 공유 →';
+  }
+  function scAdjust(pi, delta) {
+    var r = scState.round; if (!r) return;
+    pi = Number(pi); if (!(pi >= 0 && pi < r.players.length)) return;
+    var h = scState.hole, par = r.pars[h], cur = r.scores[pi][h];
+    var nv;
+    if (cur == null) nv = delta > 0 ? par + 1 : par - 1;
+    else nv = cur + delta;
+    if (nv < 1) nv = 1;
+    if (nv > 20) nv = 20;
+    r.scores[pi][h] = nv;
+    r.cur = h;
+    scSaveActive();
+    scRenderPlay();
+  }
+  function scFillPar(pi) {
+    var r = scState.round; if (!r) return;
+    pi = Number(pi); if (!(pi >= 0 && pi < r.players.length)) return;
+    var h = scState.hole;
+    if (r.scores[pi][h] == null) {
+      r.scores[pi][h] = r.pars[h];
+      r.cur = h;
+      scSaveActive();
+      scRenderPlay();
+      showToast(r.players[pi] + '님 ' + scHoleLabel(h) + '홀 파(' + r.pars[h] + ')로 기록했어요');
+    } else {
+      showToast('이미 기록됐어요. − / + 버튼으로 타수를 조정하세요');
+    }
+  }
+  function scSetPar(p) {
+    var r = scState.round; if (!r) return;
+    p = Number(p);
+    if ([3, 4, 5].indexOf(p) < 0) return;
+    r.pars[scState.hole] = p;
+    scSaveActive();
+    scRenderPlay();
+  }
+  function scGotoHole(h) {
+    var r = scState.round; if (!r) return;
+    h = Number(h);
+    if (!(h >= 0 && h < r.holes)) return;
+    scState.hole = h; r.cur = h;
+    scSaveActive();
+    scRenderPlay();
+    try {
+      var hc = scEl('scHoleCard');
+      if (hc && hc.getBoundingClientRect && window.scrollTo) {
+        var y = hc.getBoundingClientRect().top + (window.pageYOffset || 0) - 8;
+        if (y > 0) window.scrollTo({ top: y, behavior: 'auto' });
+      }
+    } catch (e) {}
+  }
+  function scScoreCellCls(sc, par) {
+    if (sc == null) return 'none';
+    var d = sc - par;
+    if (sc === 1) return 'hio';
+    if (d <= -2) return 'eagle';
+    if (d === -1) return 'birdie';
+    if (d === 0) return '';
+    if (d === 1) return 'bogey';
+    if (d === 2) return 'double';
+    return 'bad';
+  }
+  function scRankingHTML(r, isFinal) {
+    var st = scStandings(r);
+    var medals = ['🥇', '🥈', '🥉'];
+    var title = isFinal ? '🏆 최종 순위' : '🏆 실시간 순위';
+    if (!st.ranked.length) {
+      return '<div class="scrkhead"><h3>' + title + '</h3><span>기록된 홀 기준</span></div>' +
+        '<p class="scempty" style="padding:14px 8px">아직 기록된 타수가 없어요.<br>홀 입력 화면에서 큰 − / + 버튼으로 시작하세요.</p>';
+    }
+    var html = '<div class="scrkhead"><h3>' + title + '</h3><span>' + (scRecordedHoles(r) >= r.holes ? '라운드 완료' : '기록된 홀 기준 · 진행 중') + '</span></div><ol class="scrklist">';
+    st.ranked.forEach(function (row) {
+      var cls = row.rank <= 3 ? (' r' + row.rank) : '';
+      var med = row.rank <= 3 ? medals[row.rank - 1] : '';
+      var dcls = row.diff < 0 ? 'neg' : row.diff > 0 ? 'pos' : 'even';
+      html += '<li class="scrk' + cls + '">' +
+        '<span class="scrkmed" aria-hidden="true">' + med + '</span>' +
+        '<span class="scrkrk">' + (row.tie ? '공동 ' : '') + row.rank + '위</span>' +
+        '<span class="scrkname">' + esc(row.name) + '</span>' +
+        '<span class="scrktot">' + row.total + '타</span>' +
+        '<span class="scrkdiff ' + dcls + '">(' + scDiffText(row.diff) + ')</span>' +
+        '</li>';
+    });
+    st.rows.forEach(function (row) {
+      if (row.rank == null) html += '<li class="scrk none"><span class="scrkmed" aria-hidden="true">–</span><span class="scrkrk">기록 전</span><span class="scrkname">' + esc(row.name) + '</span></li>';
+    });
+    html += '</ol>';
+    return html;
+  }
+  function scTableHTML(r) {
+    var st = scStandings(r), holes = r.holes, courses = Math.ceil(holes / 9);
+    var ci, h;
+    var head1 = '<tr><th class="scstk" rowspan="2">선수</th>';
+    for (ci = 0; ci < courses; ci++) head1 += '<th colspan="10">' + SC_COURSE_KEYS[ci] + '코스</th>';
+    head1 += '<th rowspan="2">총타수</th><th rowspan="2">±</th></tr>';
+    var head2 = '<tr>';
+    for (ci = 0; ci < courses; ci++) {
+      for (h = ci * 9; h < ci * 9 + 9; h++) head2 += '<th>' + (h - ci * 9 + 1) + '<small>P' + r.pars[h] + '</small></th>';
+      head2 += '<th>소계</th>';
+    }
+    head2 += '</tr>';
+    var body = st.rows.map(function (row) {
+      var cells = '<th class="scstk">' + esc(row.name) + (row.rank != null ? '<small>' + (row.tie ? '공동' : '') + row.rank + '위</small>' : '') + '</th>';
+      for (ci = 0; ci < courses; ci++) {
+        var sub = 0, has = 0;
+        for (h = ci * 9; h < ci * 9 + 9; h++) {
+          var sc = r.scores[row.idx][h];
+          var c = scScoreCellCls(sc, r.pars[h]);
+          if (sc != null) { sub += sc; has++; }
+          cells += '<td class="' + c + '">' + (sc == null ? '·' : sc) + '</td>';
+        }
+        cells += '<td class="sub">' + (has ? sub : '·') + '</td>';
+      }
+      var dcls = row.played === 0 ? '' : (row.diff < 0 ? 'neg' : row.diff > 0 ? 'pos' : 'even');
+      cells += '<td class="tot">' + (row.played ? row.total : '·') + '</td>';
+      cells += '<td class="ndiff ' + dcls + '">' + (row.played ? scDiffText(row.diff) : '·') + '</td>';
+      return '<tr>' + cells + '</tr>';
+    }).join('');
+    var hint = courses > 1 ? '<p class="sctblhint">👈 좌우로 넘기면 모든 홀과 코스 소계·총타수·±까지 보여요</p>' : '';
+    return '<div class="sctblwrap" role="region" aria-label="전체 스코어표 (좌우로 넘겨 보세요)" tabindex="0">' +
+      '<table class="sctbl"><thead>' + head1 + head2 + '</thead><tbody>' + body + '</tbody></table></div>' + hint;
+  }
+  function scRenderTable() {
+    var r = scState.round; if (!r) return;
+    var rk = scEl('scRanking'); if (rk) rk.innerHTML = scRankingHTML(r, false);
+    var tw = scEl('scTableWrap'); if (tw) tw.innerHTML = scTableHTML(r);
+    var shareTxt = scFormatShare(r);
+    scState.shareText = shareTxt;
+    var box = scEl('scShareBox'); if (box) box.value = shareTxt;
+    var endBtn = scEl('scEndBtn'); if (endBtn) { endBtn.disabled = false; endBtn.textContent = '🏁 라운드 종료·저장'; }
+  }
+  function scCopyShareText(text, failedShare) {
+    return copyShareLink(text).then(function (okc) {
+      if (okc) showToast(failedShare ? '공유 창을 열지 못해 결과 문구를 복사했어요. 카톡·문자에 붙여넣어 주세요!' : '📋 결과 문구를 복사했어요. 카톡·문자에 붙여넣어 공유해 주세요!');
+      else showToast('공유 문구를 복사하지 못했어요. 공유 문구 칸을 길게 눌러 직접 복사해 주세요.');
+    });
+  }
+  function scShareRound(round) {
+    if (!round) return;
+    var text = scFormatShare(round);
+    scState.shareText = text;
+    var box = scEl('scShareBox'); if (box && round === scState.round) box.value = text;
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        var p = navigator.share({ title: '파크맵 스코어카드', text: text });
+        if (p && typeof p.then === 'function') {
+          p.then(function () { showToast('공유 창을 열었어요'); }, function (err) {
+            if (err && err.name === 'AbortError') return;
+            scCopyShareText(text, true);
+          });
+        }
+        return;
+      } catch (e) { /* 아래 복사로 폴백 */ }
+    }
+    scCopyShareText(text, false);
+  }
+  function scEndRound() {
+    var r = scState.round; if (!r) return;
+    r.endedAt = Date.now();
+    var id = r.id || scNewId();
+    r.id = id;
+    var saved = scValidateRound(r);
+    if (!saved) { showToast('라운드 정보를 저장하지 못했어요'); return; }
+    saved.id = id; saved.endedAt = r.endedAt;
+    var hist = scState.history.filter(function (x) { return x.id !== id; });
+    hist.unshift(saved);
+    if (hist.length > SC_MAX_HISTORY) hist = hist.slice(0, SC_MAX_HISTORY);
+    scState.history = hist;
+    scSaveHistory();
+    scState.round = null;
+    scSaveActive();
+    scState.openHist = id;
+    scState.confirmDel = null;
+    scState.form = scDefaultForm();
+    scState.view = 'history';
+    scRender();
+    showToast('🏁 라운드를 내 기록장에 저장했어요');
+  }
+  function scDeleteHist(id) {
+    scState.history = scState.history.filter(function (r) { return r.id !== id; });
+    scSaveHistory();
+    if (scState.openHist === id) scState.openHist = null;
+    scState.confirmDel = null;
+    clearTimeout(scState.delTimer);
+    scRenderHistory();
+    showToast('기록을 삭제했어요');
+  }
+  function scRenderHistory() {
+    var box = scEl('scHistoryList'); if (!box) return;
+    var hist = scState.history || [];
+    if (!hist.length) {
+      box.innerHTML = '<div class="scempty"><b>📚 아직 저장한 라운드가 없어요</b>라운드를 마치고 [🏁 라운드 종료·저장]을 누르면<br>이 기기에 차곡차곡 쌓여요. (로그인 없이 이 브라우저에만 보관)</div>' +
+        '<button type="button" class="btn primary wide" data-scview="setup" style="min-height:52px;font-size:16px;font-weight:800;border-radius:16px;background:#15803D">⛳ 새 라운드 시작하기</button>';
+      return;
+    }
+    box.innerHTML = '<div class="schlist">' + hist.map(function (r) {
+      var st = scStandings(r);
+      var open = scState.openHist === r.id;
+      var top = st.ranked.length ? ('1위 ' + st.ranked[0].name + ' ' + st.ranked[0].total + '타 (' + scDiffText(st.ranked[0].diff) + ')') : '기록 없음';
+      var dtxt = r.endedAt ? (new Date(r.endedAt).toLocaleDateString('ko-KR')) : r.date;
+      var detail = '';
+      if (open) {
+        detail = '<div class="schdetail">' + scRankingHTML(r, true) + scTableHTML(r) +
+          '<div class="schacts">' +
+            '<button type="button" class="btn primary" data-schshare="' + esc(r.id) + '">📤 결과 공유하기</button>' +
+            '<button type="button" class="btn danger" data-schdel="' + esc(r.id) + '">' + (scState.confirmDel === r.id ? '⚠️ 한 번 더 누르면 삭제' : '🗑 기록 삭제') + '</button>' +
+          '</div>' +
+          '<div class="schsharebox"><textarea readonly rows="6" aria-label="공유 문구">' + esc(scFormatShare(r)) + '</textarea></div>' +
+        '</div>';
+      }
+      return '<article class="schitem' + (open ? ' open' : '') + '" data-schid="' + esc(r.id) + '">' +
+        '<button type="button" class="schitembtn" data-schopen="' + esc(r.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+          '<span class="schitemmain"><b>🏁 ' + esc(r.venue) + ' · ' + esc(r.date) + '</b><span>' + esc(scCourseLayout(r.holes)) + ' · ' + esc(dtxt) + ' · ' + esc(top) + '</span></span>' +
+          '<span class="schitemgo" aria-hidden="true">›</span>' +
+        '</button>' + detail + '</article>';
+    }).join('') + '</div>';
+  }
+
+  // ---------- 스코어카드: 초기화 · 이벤트 ----------
+  function initScorecard() {
+    if (!IS_MEMBER) return;
+    var root = scEl('tab-score');
+    if (!root) return;   // 미니앱 템플릿(tpl_public.html)에는 스코어카드 화면이 없다 — 조용히 넘어간다
+    if (scBound) return;
+    scBound = true;
+    scState.round = scLoadActive();
+    scState.history = scLoadHistory();
+    scState.form = scDefaultForm();
+    if (scState.round) { scState.hole = scState.round.cur || 0; scState.view = 'play'; }
+    else { scState.hole = 0; scState.view = 'setup'; }
+
+    var fab = scEl('scFab');
+    if (fab) fab.addEventListener('click', function () { setTab('score'); try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {} });
+    var newBtn = scEl('scNewBtn');
+    if (newBtn) newBtn.addEventListener('click', function () {
+      scState.form = scDefaultForm();
+      scState.confirmNew = false;
+      clearTimeout(scState.armedTimer);
+      scSetView('setup');
+    });
+
+    root.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var b;
+      if ((b = t.closest('[data-scview]'))) { scSetView(b.getAttribute('data-scview')); return; }
+      if ((b = t.closest('#scVenueSug [data-sci]'))) {
+        var it = ITEMS[Number(b.getAttribute('data-sci'))];
+        if (it) {
+          scState.form.venue = it.n; scState.form.venueType = it.t;
+          var inp = scEl('scVenue'); if (inp) inp.value = it.n;
+          var sg = scEl('scVenueSug'); if (sg) { sg.hidden = true; sg.innerHTML = ''; }
+          scRenderVenueSel();
+        }
+        return;
+      }
+      if (t.closest('#scVenueSug [data-sccustom]')) {
+        var inp2 = scEl('scVenue');
+        scState.form.venue = inp2 ? inp2.value.trim() : '';
+        scState.form.venueType = 'c';
+        var sg2 = scEl('scVenueSug'); if (sg2) { sg2.hidden = true; sg2.innerHTML = ''; }
+        scRenderVenueSel();
+        return;
+      }
+      if ((b = t.closest('#scHolesOpts [data-scholes]'))) { scState.form.holes = Number(b.getAttribute('data-scholes')); scSyncSetupOpts(); return; }
+      if ((b = t.closest('#scParOpts [data-scparpre]'))) { scState.form.parPreset = b.getAttribute('data-scparpre'); scSyncSetupOpts(); return; }
+      if (t.closest('#scTodayBtn')) {
+        scState.form.date = scTodayStr();
+        var dEl = scEl('scDate'); if (dEl) dEl.value = scState.form.date;
+        return;
+      }
+      if (t.closest('#scVenueClear')) {
+        scState.form.venue = ''; scState.form.venueType = '';
+        var vi = scEl('scVenue'); if (vi) { vi.value = ''; try { vi.focus(); } catch (e0) {} }
+        var vg = scEl('scVenueSug'); if (vg) { vg.hidden = true; vg.innerHTML = ''; }
+        scRenderVenueSel();
+        return;
+      }
+      if (t.closest('#scAddPlayerBtn')) {
+        if (scState.form.players.length < 4) {
+          scState.form.players.push('동반자' + (scState.form.players.length + 1));
+          scRenderPlayerRows();
+        }
+        return;
+      }
+      if ((b = t.closest('#scPlayerRows [data-scdel]'))) {
+        var di = Number(b.getAttribute('data-scdel'));
+        if (scState.form.players.length > 1 && di >= 0 && di < scState.form.players.length) {
+          scState.form.players.splice(di, 1);
+          scRenderPlayerRows();
+        }
+        return;
+      }
+      if (t.closest('#scStartBtn')) { scStartRound(); return; }
+      if ((b = t.closest('[data-scadj]'))) { scAdjust(b.getAttribute('data-scpi'), Number(b.getAttribute('data-scadj'))); return; }
+      if ((b = t.closest('[data-scparfill]'))) { scFillPar(b.getAttribute('data-scparfill')); return; }
+      if ((b = t.closest('#scPlay [data-scpar]'))) { scSetPar(b.getAttribute('data-scpar')); return; }
+      if ((b = t.closest('[data-schole]'))) { scGotoHole(b.getAttribute('data-schole')); return; }
+      if (t.closest('#scPrevBtn')) { if (scState.hole > 0) scGotoHole(scState.hole - 1); return; }
+      if (t.closest('#scNextBtn')) {
+        var rr = scState.round;
+        if (rr && scState.hole < rr.holes - 1) scGotoHole(scState.hole + 1); else scSetView('table');
+        return;
+      }
+      if (t.closest('#scToTableBtn') || t.closest('#scBackPlayBtn')) { scSetView(t.closest('#scBackPlayBtn') ? 'play' : 'table'); return; }
+      if (t.closest('#scShareBtn')) { scShareRound(scState.round); return; }
+      if (t.closest('#scEndBtn')) { scEndRound(); return; }
+      if ((b = t.closest('[data-schopen]'))) {
+        var hid = b.getAttribute('data-schopen');
+        scState.openHist = (scState.openHist === hid) ? null : hid;
+        scState.confirmDel = null;
+        scRenderHistory();
+        return;
+      }
+      if ((b = t.closest('[data-schshare]'))) {
+        var sid = b.getAttribute('data-schshare'), hr = null;
+        scState.history.forEach(function (x) { if (x.id === sid) hr = x; });
+        if (hr) scShareRound(hr);
+        return;
+      }
+      if ((b = t.closest('[data-schdel]'))) {
+        var did = b.getAttribute('data-schdel');
+        if (scState.confirmDel === did) { scDeleteHist(did); }
+        else {
+          scState.confirmDel = did; scRenderHistory();
+          clearTimeout(scState.delTimer);
+          scState.delTimer = setTimeout(function () {
+            if (scState.confirmDel === did) { scState.confirmDel = null; scRenderHistory(); }
+          }, 4000);
+        }
+        return;
+      }
+    });
+
+    root.addEventListener('input', function (e) {
+      var t = e.target; if (!t) return;
+      if (t.id === 'scVenue') {
+        scState.form.venue = t.value;
+        scState.form.venueType = '';
+        scRenderVenueSel();
+        scShowVenueSug(t.value);
+        return;
+      }
+      if (t.id === 'scDate') { scState.form.date = t.value; return; }
+      if (t.getAttribute && t.getAttribute('data-scpname') != null) {
+        var i = Number(t.getAttribute('data-scpname'));
+        if (i >= 0 && i < scState.form.players.length) scState.form.players[i] = t.value;
+      }
+    });
+    root.addEventListener('change', function (e) {
+      var t = e.target; if (!t) return;
+      if (t.id === 'scDate') scState.form.date = t.value;
+    });
+    root.addEventListener('focusin', function (e) {
+      var t = e.target;
+      if (t && t.id === 'scVenue' && String(t.value || '').trim()) scShowVenueSug(t.value);
+    });
+    document.addEventListener('click', function (e) {
+      var sg = scEl('scVenueSug'); if (!sg || sg.hidden) return;
+      var t = e.target;
+      if (t && t.closest && (t.closest('#scVenueSug') || t.closest('.scsearch'))) return;
+      sg.hidden = true;
+    });
+
+    try {
+      window.PG_SC = {
+        badge: scScoreBadge, diffText: scDiffText, diffAscii: scDiffAscii,
+        parPreset: scParPreset, courseLayout: scCourseLayout, holeLabel: scHoleLabel,
+        buildRound: scBuildRound, validateRound: scValidateRound, standings: scStandings,
+        formatShare: scFormatShare, recordedHoles: scRecordedHoles,
+        loadActive: scLoadActive, loadHistory: scLoadHistory,
+        getRound: function () { return scState.round; },
+        getState: function () { return scState; }
+      };
+    } catch (e) {}
+  }
+
   // ---------- init ----------
   function init() {
     // ?ref=CODE 추천 링크로 들어오면 코드를 저장해 두었다가 가입 때 referred_by 로 저장한다.
@@ -7493,6 +8563,7 @@ window.PG_FOOD_ENC="vPArvSrkRkjANm7FcPOsGIhML7xxv5iQRDFTqk/vJjsBp5WYbP8hZeA1gdIv
       buildMap();
       renderLegend();
       bind();
+      initScorecard();
       setupChipRails();
       setupPWA();
       if (IS_MEMBER) {

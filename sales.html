@@ -3285,6 +3285,14 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
       '<button class="btn sm mybtn' + (v ? ' on' : '') + '" type="button" data-act="visit" data-idx="' + it.i + '" aria-pressed="' + (v ? 'true' : 'false') + '">' + (v ? '🏅 방문 도장 찍음' : '🏅 방문 도장') + '</button>' +
       '</div>';
   }
+  // 구장 상세(야외·스크린) → 여기서 스코어카드 시작 (parkmap-v20 · 웹 회원용 #tab-score 가 있을 때만)
+  function detailScoreBtnHTML(it) {
+    if (!IS_MEMBER || !scHasScoreTab()) return '';
+    return '<div class="scdetailbox">' +
+      '<button class="btn primary wide scdetailbtn" type="button" data-act="scoreStart" data-idx="' + it.i + '">⛳ 여기서 스코어카드 시작</button>' +
+      '<p class="schint">이 구장 이름과 홀수에 맞춰 스코어카드 설정을 바로 열어요.</p>' +
+      '</div>';
+  }
   function tipSectionHTML(it) {
     var kinds = ['주차·이용 꿀팁', '휴장일·번호 수정', '폐업·신규 제보'];
     return '<div class="sec tipsec"><h3>💬 꿀팁·정보 수정 제보</h3>' +
@@ -6053,6 +6061,12 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
           if (act === 'fav' || act === 'visit') { e.preventDefault(); toggleMyParkIdx(actEl.getAttribute('data-idx'), act); return; }
           if (act === 'visitToggle') { e.preventDefault(); toggleSalesVisitIdx(actEl.getAttribute('data-idx')); return; }
           if (act === 'tipOpen') { e.preventDefault(); toggleTipForm(); return; }
+          if (act === 'scoreStart') {
+            e.preventDefault();
+            var sitSc = ITEMS[Number(actEl.getAttribute('data-idx'))];
+            if (sitSc && scHasScoreTab()) scStartFromDetail(sitSc.i);
+            return;
+          }
         }
         var fcl = e.target.closest ? e.target.closest('.fclink[data-food]') : null;
         if (fcl) {
@@ -6432,7 +6446,7 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
     return kd.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d;
   }
   function scDefaultForm() {
-    return { venue: '', venueType: '', date: scTodayStr(), holes: 18, parPreset: 'mix', players: SC_DEFAULT_PLAYERS.slice() };
+    return { venue: '', venueType: '', date: scTodayStr(), holes: 18, parPreset: 'mix', players: SC_DEFAULT_PLAYERS.slice(), holeNote: '' };
   }
   function scNewId() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function scCourseLayout(holes) {
@@ -6628,7 +6642,8 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
     var tag = f.venueType === 'o' ? '<span class="tag tag-out">야외 파크골프장</span>'
             : f.venueType === 's' ? '<span class="tag tag-scr">스크린 파크골프장</span>'
             : '<span class="tag tag-custom">직접 입력</span>';
-    box.innerHTML = '⛳ 선택한 구장: <b>' + esc(f.venue) + '</b> ' + tag;
+    box.innerHTML = '⛳ 선택한 구장: <b>' + esc(f.venue) + '</b> ' + tag +
+      (f.holeNote ? '<span class="scholenote"> · ' + esc(f.holeNote) + '</span>' : '');
   }
   function scVenueMatches(q) {
     var nq = normQ(q);
@@ -6697,6 +6712,59 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
     if (cur === 'o' || cur === 's') return cur;
     for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].n === name) return ITEMS[i].t;
     return 'c';
+  }
+  // ---------- 구장 홀수 자동 세팅 (parkmap-v20) ----------
+  //  h = 9/18/27/36 → 그 홀수 그대로 · h > 36 → 36홀(A·B·C·D) · 그 외 양수 → Math.ceil(h/9)*9 (최대 36)
+  //  스크린(t==='s') · 홀수 없음 → 기본 18홀. 기존 기본 플레이어 이름은 건드리지 않는다.
+  function scHasScoreTab() { return !!scEl('tab-score'); }
+  function scHoleFit(it) {
+    if (!scState.form) scState.form = scDefaultForm();
+    var f = scState.form;
+    var h = (it && it.t === 'o') ? Number(it.h) : 0;
+    f.holeNote = '';
+    if (isFinite(h) && h > 0) {
+      if (h === 9 || h === 18 || h === 27 || h === 36) {
+        f.holes = h;
+      } else if (h > 36) {
+        f.holes = 36;
+        f.holeNote = '이 구장은 총 ' + h + '홀이에요 · 36홀(A·B·C·D)로 맞췄어요';
+      } else {
+        var mapped = Math.ceil(h / 9) * 9;
+        if (mapped > 36) mapped = 36;
+        f.holes = mapped;
+        f.holeNote = '이 구장은 총 ' + h + '홀이에요 · ' + mapped + '홀로 맞췄어요';
+      }
+    } else {
+      f.holes = 18;
+    }
+    return f.holeNote;
+  }
+  function scSelectVenue(idxOrItem) {
+    var it = (typeof idxOrItem === 'number') ? ITEMS[idxOrItem] : idxOrItem;
+    if (!it) return null;
+    if (!scState.form) scState.form = scDefaultForm();
+    scState.form.venue = it.n; scState.form.venueType = it.t;
+    var inp = scEl('scVenue'); if (inp) inp.value = it.n;
+    var sg = scEl('scVenueSug'); if (sg) { sg.hidden = true; sg.innerHTML = ''; }
+    var note = scHoleFit(it);
+    scRenderVenueSel();
+    scSyncSetupOpts();
+    if (note) showToast(note);
+    return note;
+  }
+  function scStartFromDetail(idx) {
+    var it = ITEMS[Number(idx)];
+    if (!it || !scHasScoreTab()) return;
+    closeDetail();
+    if (!scState.form) scState.form = scDefaultForm();
+    clearTimeout(scState.armedTimer);
+    scState.form.venue = it.n; scState.form.venueType = it.t;
+    scHoleFit(it);
+    scState.confirmNew = false;
+    scState.view = 'setup';
+    setTab('score');
+    scRender();
+    showToast(scState.form.holeNote || ('⛳ ' + it.n + ' · 스코어카드 설정을 불러왔어요'));
   }
   function scStartRound() {
     if (!scState.form) scState.form = scDefaultForm();
@@ -7028,24 +7096,24 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
       var b;
       if ((b = t.closest('[data-scview]'))) { scSetView(b.getAttribute('data-scview')); return; }
       if ((b = t.closest('#scVenueSug [data-sci]'))) {
-        var it = ITEMS[Number(b.getAttribute('data-sci'))];
-        if (it) {
-          scState.form.venue = it.n; scState.form.venueType = it.t;
-          var inp = scEl('scVenue'); if (inp) inp.value = it.n;
-          var sg = scEl('scVenueSug'); if (sg) { sg.hidden = true; sg.innerHTML = ''; }
-          scRenderVenueSel();
-        }
+        scSelectVenue(Number(b.getAttribute('data-sci')));
         return;
       }
       if (t.closest('#scVenueSug [data-sccustom]')) {
         var inp2 = scEl('scVenue');
         scState.form.venue = inp2 ? inp2.value.trim() : '';
         scState.form.venueType = 'c';
+        scState.form.holeNote = '';
         var sg2 = scEl('scVenueSug'); if (sg2) { sg2.hidden = true; sg2.innerHTML = ''; }
         scRenderVenueSel();
         return;
       }
-      if ((b = t.closest('#scHolesOpts [data-scholes]'))) { scState.form.holes = Number(b.getAttribute('data-scholes')); scSyncSetupOpts(); return; }
+      if ((b = t.closest('#scHolesOpts [data-scholes]'))) {
+        scState.form.holes = Number(b.getAttribute('data-scholes'));
+        scState.form.holeNote = '';
+        scSyncSetupOpts(); scRenderVenueSel();
+        return;
+      }
       if ((b = t.closest('#scParOpts [data-scparpre]'))) { scState.form.parPreset = b.getAttribute('data-scparpre'); scSyncSetupOpts(); return; }
       if (t.closest('#scTodayBtn')) {
         scState.form.date = scTodayStr();
@@ -7053,7 +7121,7 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
         return;
       }
       if (t.closest('#scVenueClear')) {
-        scState.form.venue = ''; scState.form.venueType = '';
+        scState.form.venue = ''; scState.form.venueType = ''; scState.form.holeNote = '';
         var vi = scEl('scVenue'); if (vi) { vi.value = ''; try { vi.focus(); } catch (e0) {} }
         var vg = scEl('scVenueSug'); if (vg) { vg.hidden = true; vg.innerHTML = ''; }
         scRenderVenueSel();
@@ -7120,6 +7188,7 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
       if (t.id === 'scVenue') {
         scState.form.venue = t.value;
         scState.form.venueType = '';
+        scState.form.holeNote = '';
         scRenderVenueSel();
         scShowVenueSug(t.value);
         return;
@@ -7152,6 +7221,7 @@ window.PG_SALES_ENC="vPC4vSpqT0vJmkczkbYg4mDDnMFLUQnZWlyBMmA7XUeCfSRVb4ENSkss4l/
         buildRound: scBuildRound, validateRound: scValidateRound, standings: scStandings,
         formatShare: scFormatShare, recordedHoles: scRecordedHoles,
         loadActive: scLoadActive, loadHistory: scLoadHistory,
+        selectVenue: scSelectVenue, holeFit: scHoleFit,
         getRound: function () { return scState.round; },
         getState: function () { return scState; }
       };
